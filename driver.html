@@ -24,75 +24,8 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-  <!-- ================= HALAMAN LOGIN DRIVER ================= -->
-  <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10">
-      <!-- Header Brand -->
-      <div class="bg-emerald-950 px-6 py-7 text-center text-white relative overflow-hidden">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500 text-emerald-950 flex items-center justify-center text-2xl font-extrabold shadow-lg shadow-emerald-500/30 mb-3">
-          <i class="fa-solid fa-motorcycle"></i>
-        </div>
-        <h1 class="text-2xl font-extrabold tracking-tight">Driver Gawain</h1>
-        <p class="text-xs text-emerald-300 font-medium mt-1">#GawainBeh • Portal Kurir Mekar Baru</p>
-      </div>
-
-      <!-- Form Login -->
-      <div class="p-6 sm:p-8 space-y-5">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Masuk Kru Gawain</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Gunakan ID Driver (dari Panel Gawain / Sheet) dan PIN Anda.</p>
-        </div>
-
-        <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
-          <div>
-            <label for="login-id" class="block text-xs font-semibold text-slate-700 mb-1.5">ID Driver Gawain</label>
-            <div class="relative">
-              <i class="fa-solid fa-id-badge absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-              <input id="login-id" type="text" required placeholder="Contoh: DG001" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-600">
-            </div>
-          </div>
-
-          <div>
-            <label for="login-pin" class="block text-xs font-semibold text-slate-700 mb-1.5">PIN</label>
-            <div class="relative">
-              <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-              <input id="login-pin" type="password" inputmode="numeric" required placeholder="Default PIN: 1234" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
-            </div>
-          </div>
-
-          <button id="btn-login" type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-md shadow-emerald-700/20 transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-right-to-bracket"></i> Masuk Driver Gawain
-          </button>
-        </form>
-
-        <!-- Divider -->
-        <div class="relative flex items-center py-1">
-          <div class="flex-grow border-t border-slate-200"></div>
-          <span class="flex-shrink mx-3 text-[11px] font-medium text-slate-400 uppercase">Belum jadi driver?</span>
-          <div class="flex-grow border-t border-slate-200"></div>
-        </div>
-
-        <!-- Tombol Daftar Driver -> WhatsApp Admin -->
-        <a
-          href="https://wa.me/6285111311421?text=Halo%20Admin%20Gawain%20(%23GawainBeh)%2C%20saya%20ingin%20Daftar%20Driver%20Kurir%20Lokal%20di%20Kecamatan%20Mekar%20Baru."
-          target="_blank"
-          rel="noopener noreferrer"
-          class="w-full py-3 rounded-xl bg-green-500 hover:bg-green-600 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2"
-        >
-          <i class="fa-brands fa-whatsapp text-lg"></i> Daftar Driver via WhatsApp
-        </a>
-
-        <!-- Info Sinkronisasi -->
-        <div class="rounded-xl bg-emerald-50 border border-emerald-200/80 p-3 text-[11px] text-emerald-900">
-          <p class="font-semibold mb-0.5"><i class="fa-solid fa-cloud-arrow-down text-emerald-600 mr-1"></i> Terhubung ke Database Sheet</p>
-          <p class="text-emerald-800">Akun driver yang didaftarkan Admin di <strong>Panel Gawain</strong> otomatis bisa login di sini (PIN default: <strong>1234</strong>).</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ================= HALAMAN DASHBOARD DRIVER ================= -->
-  <div id="app-screen" class="hidden min-h-screen flex flex-col lg:flex-row bg-slate-100">
+  <div id="app-screen" class="min-h-screen flex flex-col lg:flex-row bg-slate-100">
     <!-- Sidebar Hijau Tua Gawain -->
     <aside class="w-full lg:w-64 bg-emerald-950 text-emerald-100 flex flex-col flex-shrink-0 lg:min-h-screen shadow-xl">
       <!-- Brand / Foto Driver -->
@@ -258,7 +191,7 @@
           </div>
         </section>
 
-        <!-- SECTION: PROFIL & MOTOR (UBAH FOTO, NAMA, MOTOR, PLAT, AREA) -->
+        <!-- SECTION: PROFIL & MOTOR -->
         <section id="section-profil" class="hidden">
           <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden max-w-2xl">
             <div class="px-6 py-4 border-b border-slate-100">
@@ -478,45 +411,34 @@
       }, 2800);
     }
 
-    async function handleLogin(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btn-login');
-      const originalText = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memeriksa Sheet...';
-
-      await syncFromSheet(false);
-
-      const inputId = document.getElementById('login-id').value.trim().toUpperCase();
-      const inputPin = document.getElementById('login-pin').value.trim();
-
-      const candidate = (panelState.drivers || []).find(d => d.id.toUpperCase() === inputId);
-      const validPin = candidate ? String(candidate.pin || '1234') : '';
-
-      btn.disabled = false;
-      btn.innerHTML = originalText;
-
-      if (!candidate || inputPin !== validPin) {
-        showToast('ID Driver tidak ditemukan di Sheet atau PIN salah.', 'error');
-        return;
+    function redirectToLogin() {
+      try {
+        window.location.href = 'login.html';
+      } catch (err) {
+        const app = document.getElementById('app-screen');
+        if (app) {
+          app.innerHTML = `
+            <div class="min-h-screen w-full flex items-center justify-center p-6 bg-slate-100">
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-lg p-8 max-w-sm w-full text-center space-y-4">
+                <div class="w-12 h-12 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-lock"></i>
+                </div>
+                <h2 class="font-bold text-slate-900 text-lg">Akses Dibatasi</h2>
+                <p class="text-xs text-slate-500">Silakan login terlebih dahulu melalui halaman <strong>login.html</strong>.</p>
+                <a href="login.html" class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">
+                  <i class="fa-solid fa-right-to-bracket"></i> Buka Halaman Login
+                </a>
+              </div>
+            </div>
+          `;
+        }
       }
-
-      activeDriver = {
-        ...candidate,
-        foto: candidate.foto || loadSavedFoto(candidate.id)
-      };
-      localStorage.setItem(DRIVER_SESSION_KEY, JSON.stringify(activeDriver));
-      showAppScreen();
-      showToast(`Selamat bertugas, ${activeDriver.nama}!`);
     }
 
     function handleLogout() {
       activeDriver = null;
       localStorage.removeItem(DRIVER_SESSION_KEY);
-      document.getElementById('app-screen').classList.add('hidden');
-      document.getElementById('login-screen').classList.remove('hidden');
-      document.getElementById('form-login').reset();
-      showToast('Anda telah keluar dari Driver Gawain.', 'info');
+      redirectToLogin();
     }
 
     function applyDriverProfileUI() {
@@ -536,7 +458,6 @@
       document.getElementById('info-kendaraan').textContent = `${activeDriver.motor} (${activeDriver.plat}) • Area Standby: Desa ${activeDriver.area}`;
       document.getElementById('select-status-driver').value = activeDriver.status || 'Tersedia';
 
-      // Isi form profil
       document.getElementById('profil-nama').value = activeDriver.nama || '';
       document.getElementById('profil-motor').value = activeDriver.motor || '';
       document.getElementById('profil-plat').value = activeDriver.plat || '';
@@ -596,8 +517,6 @@
     }
 
     function showAppScreen() {
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-screen').classList.remove('hidden');
       applyDriverProfileUI();
       renderAll();
       switchTab('dashboard');
@@ -746,15 +665,25 @@
       }
     }
 
+    // Wajib login dari login.html
     window.onload = function () {
       try {
         const saved = localStorage.getItem(DRIVER_SESSION_KEY);
-        if (saved) {
-          activeDriver = JSON.parse(saved);
-          showAppScreen();
-          syncFromSheet(false);
+        if (!saved) {
+          redirectToLogin();
+          return;
         }
-      } catch (e) {}
+        activeDriver = JSON.parse(saved);
+        if (!activeDriver || !activeDriver.id) {
+          localStorage.removeItem(DRIVER_SESSION_KEY);
+          redirectToLogin();
+          return;
+        }
+        showAppScreen();
+        syncFromSheet(false);
+      } catch (e) {
+        redirectToLogin();
+      }
     };
   </script>
 </body>
