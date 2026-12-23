@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk — Mitra & Driver Gawain #GawainBeh</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #eaf6ea 0%, #f3f9e8 45%, #dff3e8 100%);
+    }
+    .left-panel-bg {
+      background: linear-gradient(160deg, #c6efe3 0%, #d4f1d4 65%, #c9ebd2 100%);
+    }
+    .btn-gawain-green {
+      background: linear-gradient(90deg, #6dc82e 0%, #58b423 100%);
+    }
+    .btn-gawain-green:hover {
+      background: linear-gradient(90deg, #5fb825 0%, #4da11d 100%);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full text-slate-800 antialiased overflow-x-hidden">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Main Fullscreen Split Layout -->
+  <main class="w-full min-h-screen bg-white grid grid-cols-1 md:grid-cols-2">
+
+    <!-- ================= PANEL KIRI (Hijau Mint + Ilustrasi) ================= -->
+    <section class="left-panel-bg relative p-8 sm:p-12 lg:p-16 flex flex-col justify-between min-h-[340px] md:min-h-screen overflow-hidden">
+      <!-- Logo Brand -->
+      <div class="flex items-center gap-2.5 z-10">
+        <div class="w-9 h-9 rounded-full bg-slate-900 text-white font-extrabold text-base flex items-center justify-center shadow">
+          G
+        </div>
+        <span class="font-extrabold text-slate-900 tracking-tight text-sm sm:text-base">Gawain <span class="text-emerald-800">#GawainBeh</span></span>
+      </div>
+
+      <!-- Judul & Subjudul -->
+      <div class="text-center z-10 mt-6 md:mt-2">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight uppercase">
+          Gabung Bersama<br class="hidden sm:block"> Kami!
+        </h1>
+        <p id="left-subtitle" class="text-xs sm:text-sm text-slate-700/90 mt-2.5 max-w-xs mx-auto leading-relaxed font-medium">
+          Masuk ke portal Mitra UMKM untuk kelola produk, stok, dan promosi toko Anda di Mekar Baru.
+        </p>
+      </div>
+
+      <!-- Ilustrasi SVG Skuter Kurir / Mitra (Clean Vector) -->
+      <div class="relative flex items-end justify-center mt-6 md:mt-auto z-10">
+        <svg viewBox="0 0 320 220" class="w-64 sm:w-72 md:w-80 h-auto drop-shadow-lg" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Kurir Gawain">
+          <!-- Awan asap lembut -->
+          <path d="M22 196 C10 196, 8 176, 26 172 C34 156, 62 158, 66 178 C82 178, 86 196, 68 196 Z" fill="#efe2b2" opacity="0.9"/>
+          <circle cx="88" cy="190" r="9" fill="#f4e9c3" opacity="0.85"/>
+
+          <!-- Burung kecil terbang (melambangkan pesan cepat) -->
+          <g class="animate-float">
+            <path d="M214 60 C222 50, 236 52, 240 62 C230 60, 224 64, 218 70 Z" fill="#e05638"/>
+            <path d="M206 52 C214 48, 224 54, 222 64 C216 60, 210 58, 206 52 Z" fill="#f07152"/>
+          </g>
+
+          <!-- Pengendara (baju oranye, celana kuning-coklat, sepatu pink lembut) -->
+          <g>
+            <!-- Kaki & sepatu -->
+            <path d="M118 148 L158 148 L166 176 L146 178 L142 158 L116 156 Z" fill="#d98b2b"/>
+            <rect x="142" y="170" width="28" height="11" rx="5.5" fill="#d98ea4"/>
+            <!-- Badan / Kaos -->
+            <path d="M108 104 C108 92, 134 90, 142 102 L148 142 L110 144 Z" fill="#e86f51"/>
+            <!-- Lengan kanan (melambai ke atas) -->
+            <path d="M132 104 L174 86 L180 96 L138 116 Z" fill="#f2c19c"/>
+            <circle cx="179" cy="88" r="6" fill="#f2c19c"/>
+            <!-- Lengan kiri (pegang stang) -->
+            <path d="M136 116 L186 126 L184 134 L132 126 Z" fill="#e9b28a"/>
+            <!-- Kepala & rambut -->
+            <circle cx="122" cy="78" r="14" fill="#f2c19c"/>
+            <circle cx="110" cy="70" r="8" fill="#1e293b"/>
+            <path d="M110 72 C110 62, 128 60, 132 70 C124 72, 116 74, 110 72 Z" fill="#1e293b"/>
+          </g>
+
+          <!-- Skuter Kuning -->
+          <g>
+            <!-- Roda belakang -->
+            <circle cx="112" cy="190" r="19" fill="#1e293b"/>
+            <circle cx="112" cy="190" r="9" fill="#f8f5e6"/>
+            <!-- Roda depan -->
+            <circle cx="206" cy="190" r="19" fill="#1e293b"/>
+            <circle cx="206" cy="190" r="9" fill="#f8f5e6"/>
+            <!-- Spakbor -->
+            <path d="M90 190 A22 22 0 0 1 134 190 Z" fill="#d95b43"/>
+            <path d="M184 190 A22 22 0 0 1 228 190 Z" fill="#d95b43"/>
+            <!-- Bodi skuter -->
+            <path d="M94 178 C94 150, 122 146, 144 150 L176 150 L186 122 L202 122 L212 178 C184 186, 122 186, 94 178 Z" fill="#f4b93a"/>
+            <!-- Jok -->
+            <rect x="96" y="138" width="44" height="12" rx="6" fill="#c94b3b"/>
+            <!-- Stang & lampu depan -->
+            <rect x="176" y="114" width="24" height="8" rx="4" fill="#1e293b"/>
+            <circle cx="216" cy="134" r="9" fill="#fff3b0"/>
+            <path d="M216 125 A9 9 0 0 0 216 143 Z" fill="#c94b3b"/>
+            <!-- Dekorasi badge hijau di bodi -->
+            <circle cx="122" cy="166" r="8" fill="#059669"/>
+            <text x="122" y="169" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" font-family="Inter, sans-serif">G</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ================= PANEL KANAN (Form Login Putih Bersih) ================= -->
+    <section class="bg-white p-8 sm:p-12 lg:p-16 flex flex-col justify-center min-h-[calc(100vh-340px)] md:min-h-screen">
+      <div class="w-full max-w-sm mx-auto space-y-6">
+
+        <!-- Heading -->
+        <div class="text-center">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Selamat Datang!</h2>
+          <p class="text-xs text-slate-500 mt-1">Pilih peran akun Anda dan masuk ke portal Gawain</p>
+        </div>
+
+        <!-- Switcher Role: Mitra UMKM vs Driver Kurir -->
+        <div class="grid grid-cols-2 p-1 rounded-full bg-slate-100 border border-slate-200/80" role="tablist">
+          <button
+            type="button"
+            id="role-btn-mitra"
+            onclick="setRole('mitra')"
+            class="py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-emerald-700 shadow-sm transition flex items-center justify-center gap-1.5"
+          >
+            <i class="fa-solid fa-store"></i> Mitra UMKM
+          </button>
+          <button
+            type="button"
+            id="role-btn-driver"
+            onclick="setRole('driver')"
+            class="py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition flex items-center justify-center gap-1.5"
+          >
+            <i class="fa-solid fa-motorcycle"></i> Driver Kurir
+          </button>
+        </div>
+
+        <!-- Form Login -->
+        <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label id="label-id" for="input-id" class="block text-xs font-bold text-slate-700 mb-1.5 pl-2">ID Mitra Gawain</label>
+            <input
+              id="input-id"
+              type="text"
+              required
+              placeholder="Contoh: MG001"
+              class="w-full px-5 py-3 rounded-full bg-slate-100 text-slate-900 text-sm placeholder-slate-400 uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"
+            >
+          </div>
+
+          <div>
+            <label for="input-pin" class="block text-xs font-bold text-slate-700 mb-1.5 pl-2">PIN Keamanan</label>
+            <div class="relative">
+              <input
+                id="input-pin"
+                type="password"
+                inputmode="numeric"
+                required
+                placeholder="Masukkan PIN (default: 1234)"
+                class="w-full pl-5 pr-12 py-3 rounded-full bg-slate-100 text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"
+              >
+              <button
+                type="button"
+                onclick="togglePin()"
+                aria-label="Lihat PIN"
+                class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition"
+              >
+                <i id="icon-pin" class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button
+            id="btn-submit"
+            type="submit"
+            class="btn-gawain-green w-full py-3.5 rounded-full text-white text-sm font-bold shadow-lg shadow-emerald-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2 mt-2"
+          >
+            <i class="fa-solid fa-right-to-bracket"></i> <span id="btn-submit-text">Masuk sebagai Mitra</span>
+          </button>
+        </form>
+
+        <!-- Info Koneksi & Link ke Marketplace -->
+        <div class="text-center space-y-3">
+          <p class="text-[11px] text-slate-500">
+            Ingin belanja saja?
+            <a href="umkm_gawain.html" class="font-bold text-emerald-600 hover:underline">Buka UMKM Gawain</a>
+          </p>
+
+          <!-- Divider ATAU -->
+          <div class="flex items-center gap-3">
+            <div class="flex-1 h-px bg-slate-200"></div>
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Atau Daftar</span>
+            <div class="flex-1 h-px bg-slate-200"></div>
+          </div>
+
+          <!-- Tombol Daftar Mitra & Driver via WhatsApp -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <a
+              href="https://wa.me/6285111311421?text=Halo%20Admin%20Gawain%20(%23GawainBeh)%2C%20saya%20ingin%20Daftar%20Mitra%20UMKM%20di%20Mekar%20Baru."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="py-2.5 px-3 rounded-full border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50 text-slate-700 text-[11px] font-bold transition flex items-center justify-center gap-1.5"
+            >
+              <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i> Daftar Mitra
+            </a>
+            <a
+              href="https://wa.me/6285111311421?text=Halo%20Admin%20Gawain%20(%23GawainBeh)%2C%20saya%20ingin%20Daftar%20Driver%20Kurir%20Lokal%20di%20Mekar%20Baru."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="py-2.5 px-3 rounded-full border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50 text-slate-700 text-[11px] font-bold transition flex items-center justify-center gap-1.5"
+            >
+              <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i> Daftar Driver
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const GAWAIN_API_URL = 'https://script.google.com/macros/s/AKfycbw-STUJ5oEFHF_ALnuLX2fpgmZAvLXTHBwBWlxrtQYrtKUZp8VWetbowHxcEhmBMZK3/exec';
+    const PANEL_STORAGE_KEY = 'gawain_panel_data_v1';
+    const MITRA_SESSION_KEY = 'gawain_mitra_session_v1';
+    const DRIVER_SESSION_KEY = 'gawain_driver_session_v1';
+
+    let currentRole = 'mitra';
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const bg = type === 'success' ? 'bg-emerald-700' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+      const el = document.createElement('div');
+      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
+      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-x-4');
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function setRole(role) {
+      currentRole = role;
+      const btnMitra = document.getElementById('role-btn-mitra');
+      const btnDriver = document.getElementById('role-btn-driver');
+      const labelId = document.getElementById('label-id');
+      const inputId = document.getElementById('input-id');
+      const btnSubmitText = document.getElementById('btn-submit-text');
+      const leftSubtitle = document.getElementById('left-subtitle');
+
+      if (role === 'mitra') {
+        btnMitra.className = 'py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-emerald-700 shadow-sm transition flex items-center justify-center gap-1.5';
+        btnDriver.className = 'py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition flex items-center justify-center gap-1.5';
+        labelId.textContent = 'ID Mitra Gawain';
+        inputId.placeholder = 'Contoh: MG001';
+        btnSubmitText.textContent = 'Masuk sebagai Mitra';
+        leftSubtitle.textContent = 'Masuk ke portal Mitra UMKM untuk kelola produk, stok, dan promosi toko Anda di Mekar Baru.';
+      } else {
+        btnDriver.className = 'py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-emerald-700 shadow-sm transition flex items-center justify-center gap-1.5';
+        btnMitra.className = 'py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition flex items-center justify-center gap-1.5';
+        labelId.textContent = 'ID Driver Gawain';
+        inputId.placeholder = 'Contoh: DG001';
+        btnSubmitText.textContent = 'Masuk sebagai Driver';
+        leftSubtitle.textContent = 'Masuk ke portal Driver Kurir untuk terima orderan antar jemput lokal di Kecamatan Mekar Baru.';
+      }
+      inputId.value = '';
+      document.getElementById('input-pin').value = '';
+    }
+
+    function togglePin() {
+      const input = document.getElementById('input-pin');
+      const icon = document.getElementById('icon-pin');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-regular fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-regular fa-eye';
+      }
+    }
+
+    async function fetchSheetData() {
+      try {
+        const res = await fetch(`${GAWAIN_API_URL}?action=getAll`);
+        const json = await res.json();
+        if (json && json.status === 'ok') {
+          return {
+            mitras: (json.mitra || []).map(m => ({
+              id: String(m.id_mitra || '').toUpperCase(),
+              pin: String(m.pin || '1234'),
+              nama: String(m.nama_toko || ''),
+              kategori: String(m.kategori || 'Kuliner'),
+              desa: String(m.desa || 'Mekar Baru'),
+              wa: String(m.wa || ''),
+              status: String(m.status || 'Aktif'),
+              deskripsi: String(m.deskripsi || ''),
+              logo: String(m.logo_url || '')
+            })),
+            drivers: (json.driver || []).map(d => ({
+              id: String(d.id_driver || '').toUpperCase(),
+              pin: String(d.pin || '1234'),
+              nama: String(d.nama || ''),
+              wa: String(d.wa || ''),
+              motor: String(d.motor || ''),
+              plat: String(d.plat || ''),
+              area: String(d.area || 'Mekar Baru'),
+              status: String(d.status_kerja || 'Tersedia'),
+              foto: String(d.foto_url || '')
+            }))
+          };
+        }
+      } catch (e) {
+        // Fallback ke cache lokal jika offline
+        try {
+          const raw = localStorage.getItem(PANEL_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              mitras: (parsed.mitras || []).map(m => ({ ...m, id: String(m.id || '').toUpperCase(), pin: String(m.pin || '1234') })),
+              drivers: (parsed.drivers || []).map(d => ({ ...d, id: String(d.id || '').toUpperCase(), pin: String(d.pin || '1234') }))
+            };
+          }
+        } catch (err) {}
+      }
+      return { mitras: [], drivers: [] };
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memeriksa Akun...';
+
+      const inputId = document.getElementById('input-id').value.trim().toUpperCase();
+      const inputPin = document.getElementById('input-pin').value.trim();
+
+      const data = await fetchSheetData();
+
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+
+      if (currentRole === 'mitra') {
+        const found = data.mitras.find(m => m.id === inputId);
+        if (!found || inputPin !== String(found.pin || '1234')) {
+          showToast('ID Mitra tidak ditemukan atau PIN salah.', 'error');
+          return;
+        }
+        localStorage.setItem(MITRA_SESSION_KEY, JSON.stringify(found));
+        showToast(`Selamat datang, ${found.nama}! Mengalihkan...`);
+        setTimeout(() => { window.location.href = 'mitra_gawain.html'; }, 700);
+      } else {
+        const found = data.drivers.find(d => d.id === inputId);
+        if (!found || inputPin !== String(found.pin || '1234')) {
+          showToast('ID Driver tidak ditemukan atau PIN salah.', 'error');
+          return;
+        }
+        localStorage.setItem(DRIVER_SESSION_KEY, JSON.stringify(found));
+        showToast(`Selamat bertugas, ${found.nama}! Mengalihkan...`);
+        setTimeout(() => { window.location.href = 'driver_gawain.html'; }, 700);
+      }
+    }
+  </script>
+</body>
+</html>
