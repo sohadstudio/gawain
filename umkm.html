@@ -67,11 +67,19 @@
         </button>
       </div>
 
-      <!-- Tombol Keranjang -->
-      <button onclick="openCartModal()" class="relative p-2.5 rounded-xl bg-white/15 hover:bg-white/25 transition flex items-center gap-2 flex-shrink-0" aria-label="Keranjang">
-        <i class="fa-solid fa-cart-shopping text-lg"></i>
-        <span id="cart-badge" class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-extrabold flex items-center justify-center shadow">0</span>
-      </button>
+      <!-- Tombol Keranjang & Sync -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <span id="sync-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/15 text-emerald-50 text-[11px] font-semibold">
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Sync Sheet...
+        </span>
+        <button onclick="syncFromSheet(true)" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 transition flex items-center justify-center" aria-label="Sinkronkan Data" title="Muat ulang dari Google Sheets">
+          <i class="fa-solid fa-rotate text-base"></i>
+        </button>
+        <button onclick="openCartModal()" class="relative p-2.5 rounded-xl bg-white/15 hover:bg-white/25 transition flex items-center gap-2 flex-shrink-0" aria-label="Keranjang">
+          <i class="fa-solid fa-cart-shopping text-lg"></i>
+          <span id="cart-badge" class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-extrabold flex items-center justify-center shadow">0</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -121,7 +129,7 @@
     </div>
   </footer>
 
-  <!-- ================= MODAL DETAIL PRODUK (Gaya Shopee Reference 2) ================= -->
+  <!-- ================= MODAL DETAIL PRODUK ================= -->
   <div id="modal-detail" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-3 sm:p-5 backdrop-blur-sm">
     <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
       <!-- Top Bar Modal -->
@@ -252,8 +260,9 @@
     </div>
   </div>
 
-  <!-- JavaScript Logika UMKM Gawain -->
+  <!-- JavaScript Logika UMKM Gawain (Sinkron Google Sheets + Apps Script) -->
   <script>
+    const GAWAIN_API_URL = 'https://script.google.com/macros/s/AKfycbw-STUJ5oEFHF_ALnuLX2fpgmZAvLXTHBwBWlxrtQYrtKUZp8VWetbowHxcEhmBMZK3/exec';
     const PANEL_STORAGE_KEY = 'gawain_panel_data_v1';
     const MITRA_STORAGE_KEY = 'gawain_mitra_products_v1';
     const PROFIL_STORAGE_KEY = 'gawain_mitra_profiles_v1';
@@ -320,7 +329,35 @@
     let activeKategori = 'Semua';
     let selectedProduct = null;
     let selectedVariasi = {};
-    let cart = loadCart();
+    let cart = [];
+    let sheetProducts = [];
+    let sheetMitras = [];
+    let sheetAds = [];
+
+    function loadCart() {
+      try {
+        const raw = localStorage.getItem(CART_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCart() {
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      } catch (e) {}
+      updateCartBadge();
+    }
+
+    function updateCartBadge() {
+      const badge = document.getElementById('cart-badge');
+      if (!badge) return;
+      const totalQty = cart.reduce((s, item) => s + (Number(item.qty) || 0), 0);
+      badge.textContent = totalQty;
+    }
+
+    cart = loadCart();
 
     function formatRupiah(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
@@ -339,10 +376,116 @@
       }, 2800);
     }
 
+    function setSyncBadge(mode, text) {
+      const el = document.getElementById('sync-badge');
+      if (!el) return;
+      if (mode === 'loading') {
+        el.className = 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-400/25 text-amber-100 text-[11px] font-semibold';
+        el.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> ${text}`;
+      } else if (mode === 'online') {
+        el.className = 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-400/25 text-emerald-50 text-[11px] font-semibold';
+        el.innerHTML = `<i class="fa-solid fa-cloud-arrow-down"></i> ${text}`;
+      } else {
+        el.className = 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-500/30 text-rose-100 text-[11px] font-semibold';
+        el.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${text}`;
+      }
+    }
+
+    async function gawainPost(payload) {
+      try {
+        await fetch(GAWAIN_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        showToast('Gagal kirim ke Sheet (disimpan lokal sementara).', 'error');
+      }
+    }
+
+    async function syncFromSheet(showNotice = false) {
+      setSyncBadge('loading', 'Sync Sheet...');
+      try {
+        const res = await fetch(`${GAWAIN_API_URL}?action=getAll`);
+        const json = await res.json();
+        if (json && json.status === 'ok') {
+          if (Array.isArray(json.mitra)) {
+            sheetMitras = json.mitra.map(m => ({
+              id: String(m.id_mitra || '').toUpperCase(),
+              nama: String(m.nama_toko || ''),
+              kategori: String(m.kategori || 'Kuliner'),
+              desa: String(m.desa || 'Mekar Baru'),
+              logo: String(m.logo_url || ''),
+              status: String(m.status || 'Aktif')
+            }));
+          }
+
+          if (Array.isArray(json.iklan)) {
+            sheetAds = json.iklan.map(i => ({
+              id: String(i.id_iklan || ''),
+              produk: String(i.nama_produk || ''),
+              mitra: String(i.nama_mitra || ''),
+              durasi: String(i.durasi || ''),
+              biaya: Number(i.biaya || 0),
+              status: String(i.status_acc || 'Pending')
+            }));
+          }
+
+          if (Array.isArray(json.produk) && json.produk.length > 0) {
+            const localRaw = loadProducts();
+            const localMap = new Map(localRaw.map(p => [p.id, p]));
+            json.produk.forEach(sp => {
+              const id = String(sp.id_produk || '');
+              if (!id) return;
+              const existing = localMap.get(id);
+              const imgUrl = existing?.gambar || String(sp.gambar_url || getFallbackImage(sp.nama_produk || sp.nama));
+              localMap.set(id, {
+                id,
+                mitraId: String(sp.id_mitra || '').toUpperCase(),
+                nama: String(sp.nama_produk || sp.nama || ''),
+                harga: Number(sp.harga || 0),
+                stok: Number(sp.stok ?? 0),
+                deskripsi: String(sp.deskripsi || ''),
+                gambar: imgUrl,
+                gambarList: existing?.gambarList || [imgUrl],
+                variasi: existing?.variasi || [],
+                aktif: String(sp.status || 'Aktif') !== 'Nonaktif'
+              });
+            });
+            sheetProducts = Array.from(localMap.values());
+            try {
+              localStorage.setItem(MITRA_STORAGE_KEY, JSON.stringify(sheetProducts));
+            } catch (e) {}
+          }
+
+          try {
+            const panel = loadPanelData();
+            if (sheetMitras.length) panel.mitras = sheetMitras;
+            if (sheetAds.length) panel.iklan = sheetAds;
+            localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(panel));
+          } catch (e) {}
+
+          renderMarketplace();
+          setSyncBadge('online', 'Sheet Terhubung');
+          if (showNotice) showToast('Katalog berhasil disinkronkan dari Google Sheets!');
+          return true;
+        }
+        throw new Error('Respons tidak valid');
+      } catch (e) {
+        setSyncBadge('offline', 'Mode Cache Lokal');
+        if (showNotice) showToast('Gagal terhubung ke Sheet, memakai data lokal.', 'error');
+        return false;
+      }
+    }
+
     function loadProducts() {
       try {
         const raw = localStorage.getItem(MITRA_STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
       } catch (e) {}
       return structuredClone(defaultProducts);
     }
@@ -363,33 +506,16 @@
       return { drivers: [], mitras: [], pesanan: [], iklan: [{ produk: 'Promo Beras Pulen 5kg', status: 'ACC' }] };
     }
 
-    function loadCart() {
-      try {
-        return JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveCart() {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-      updateCartBadge();
-    }
-
-    function updateCartBadge() {
-      const totalQty = cart.reduce((s, item) => s + item.qty, 0);
-      document.getElementById('cart-badge').textContent = totalQty;
-    }
-
     function getMitraInfo(mitraId) {
       const profiles = loadProfiles();
       const panel = loadPanelData();
+      const fromSheet = sheetMitras.find(m => m.id === String(mitraId || '').toUpperCase());
       const fromPanel = (panel.mitras || []).find(m => m.id === mitraId);
-      const base = fromPanel || defaultMitraMap[mitraId] || { nama: 'Mitra Gawain', kategori: 'Kuliner', desa: 'Mekar Baru' };
+      const base = fromSheet || fromPanel || defaultMitraMap[mitraId] || { nama: 'Mitra Gawain', kategori: 'Kuliner', desa: 'Mekar Baru' };
       const custom = profiles[mitraId] || {};
       return {
         nama: custom.nama || base.nama,
-        logo: custom.logo || '',
+        logo: custom.logo || base.logo || '',
         desa: base.desa || 'Mekar Baru',
         kategori: base.kategori || 'Kuliner'
       };
@@ -397,7 +523,8 @@
 
     function getApprovedAdNames() {
       const panel = loadPanelData();
-      const names = (panel.iklan || [])
+      const sourceAds = sheetAds.length ? sheetAds : (panel.iklan || []);
+      const names = sourceAds
         .filter(i => i.status === 'ACC')
         .map(i => (i.produk || '').toLowerCase().trim());
       return new Set(names);
@@ -463,7 +590,6 @@
         return matchQ && matchKat;
       });
 
-      // Urutkan iklan ACC selalu di atas
       filtered.sort((a, b) => Number(b.isBoosted) - Number(a.isBoosted));
 
       const boostedList = filtered.filter(p => p.isBoosted);
@@ -509,14 +635,12 @@
       document.getElementById('detail-qty').value = 1;
       document.getElementById('detail-deskripsi').textContent = found.deskripsi || 'Produk berkualitas dari Mitra Gawain Mekar Baru.';
 
-      // Profil Toko
       document.getElementById('detail-toko-nama').textContent = mitra.nama;
       document.getElementById('detail-toko-desa').textContent = `Desa ${mitra.desa} • ${mitra.kategori}`;
       document.getElementById('detail-toko-logo').innerHTML = mitra.logo
         ? `<img src="${mitra.logo}" alt="${mitra.nama}" class="w-full h-full object-cover">`
         : 'G';
 
-      // Variasi
       const vWrap = document.getElementById('detail-variasi-wrap');
       const vList = Array.isArray(found.variasi) ? found.variasi : [];
       if (vList.length === 0) {
@@ -619,7 +743,7 @@
       `).join('');
     }
 
-    function handleCheckout(e) {
+    async function handleCheckout(e) {
       e.preventDefault();
       if (cart.length === 0) {
         showToast('Keranjang masih kosong!', 'error');
@@ -627,14 +751,16 @@
       }
 
       const nama = document.getElementById('co-nama').value.trim();
+      const wa = document.getElementById('co-wa').value.trim();
       const desa = document.getElementById('co-desa').value;
       const subtotal = cart.reduce((s, item) => s + item.harga * item.qty, 0);
       const ringkasanProduk = cart.map(i => `${i.qty}x ${i.nama}`).join(', ');
       const mitraUtama = cart[0].mitraNama;
 
       const newOrder = {
-        id: 'ORD-' + String(Date.now()).slice(-3),
+        id: 'ORD-' + String(Date.now()).slice(-4),
         pembeli: nama,
+        wa,
         produk: ringkasanProduk,
         mitra: mitraUtama,
         desa,
@@ -644,7 +770,6 @@
         status: 'Menunggu'
       };
 
-      // Simpan langsung ke database Panel Gawain agar muncul di Panel & Driver
       try {
         const panel = loadPanelData();
         panel.pesanan = Array.isArray(panel.pesanan) ? [newOrder, ...panel.pesanan] : [newOrder];
@@ -655,7 +780,21 @@
       saveCart();
       document.getElementById('form-checkout').reset();
       closeModal('modal-cart');
-      showToast(`Order ${newOrder.id} berhasil dibuat & diteruskan ke Driver Gawain!`);
+      showToast(`Order ${newOrder.id} berhasil dibuat & diteruskan ke Sheet!`);
+
+      await gawainPost({
+        action: 'addPesanan',
+        id_order: newOrder.id,
+        pembeli: newOrder.pembeli,
+        wa: newOrder.wa,
+        produk: newOrder.produk,
+        mitra: newOrder.mitra,
+        desa: newOrder.desa,
+        total: newOrder.total,
+        ongkir: newOrder.ongkir,
+        id_driver: '',
+        status: 'Menunggu'
+      });
     }
 
     function openModal(id) {
@@ -673,6 +812,7 @@
     window.onload = function () {
       updateCartBadge();
       renderMarketplace();
+      syncFromSheet(false);
     };
   </script>
 </body>
