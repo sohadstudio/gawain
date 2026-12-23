@@ -40,15 +40,15 @@
       <div class="p-6 sm:p-8 space-y-5">
         <div>
           <h2 class="text-lg font-bold text-slate-900">Masuk ke Toko Anda</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Gunakan ID Gawain dan PIN yang diberikan oleh Admin.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Gunakan ID Mitra (dari Panel Gawain / Sheet) dan PIN Anda.</p>
         </div>
 
         <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
           <div>
-            <label for="login-id" class="block text-xs font-semibold text-slate-700 mb-1.5">ID Gawain</label>
+            <label for="login-id" class="block text-xs font-semibold text-slate-700 mb-1.5">ID Mitra Gawain</label>
             <div class="relative">
               <i class="fa-solid fa-id-card absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-              <input id="login-id" type="text" required placeholder="Contoh: MTR-01" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <input id="login-id" type="text" required placeholder="Contoh: MG001" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500">
             </div>
           </div>
 
@@ -56,11 +56,11 @@
             <label for="login-pin" class="block text-xs font-semibold text-slate-700 mb-1.5">PIN</label>
             <div class="relative">
               <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-              <input id="login-pin" type="password" inputmode="numeric" required placeholder="Masukkan 4-6 digit PIN" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <input id="login-pin" type="password" inputmode="numeric" required placeholder="Default PIN: 1234" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
             </div>
           </div>
 
-          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+          <button id="btn-login" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-right-to-bracket"></i> Masuk Mitra Gawain
           </button>
         </form>
@@ -82,11 +82,10 @@
           <i class="fa-brands fa-whatsapp text-lg"></i> Daftar Mitra via WhatsApp
         </a>
 
-        <!-- Info Akun Demo -->
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600">
-          <p class="font-semibold text-slate-800 mb-1"><i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i> Akun Demo untuk Uji Coba:</p>
-          <p>ID Gawain: <strong class="text-slate-900">MTR-01</strong> • PIN: <strong class="text-slate-900">1234</strong></p>
-          <p>ID Gawain: <strong class="text-slate-900">MTR-02</strong> • PIN: <strong class="text-slate-900">1234</strong></p>
+        <!-- Info Sinkronisasi Sheet -->
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200/80 p-3 text-[11px] text-emerald-900">
+          <p class="font-semibold mb-0.5"><i class="fa-solid fa-cloud-arrow-down text-emerald-600 mr-1"></i> Terhubung ke Database Sheet</p>
+          <p class="text-emerald-800">Akun mitra yang didaftarkan Admin di <strong>Panel Gawain</strong> otomatis bisa login di sini (PIN default: <strong>1234</strong>).</p>
         </div>
       </div>
     </div>
@@ -94,7 +93,7 @@
 
   <!-- ================= HALAMAN DASHBOARD MITRA ================= -->
   <div id="app-screen" class="hidden min-h-screen flex flex-col lg:flex-row bg-slate-100">
-    <!-- Sidebar Hijau Tua Gawain (Gaya Referensi) -->
+    <!-- Sidebar Hijau Tua Gawain -->
     <aside class="w-full lg:w-64 bg-emerald-950 text-emerald-100 flex flex-col flex-shrink-0 lg:min-h-screen shadow-xl">
       <!-- Brand / Toko -->
       <div class="p-5 border-b border-emerald-900/80 flex items-center gap-3">
@@ -141,8 +140,16 @@
     <div class="flex-1 flex flex-col min-w-0">
       <!-- Topbar Putih Bersih -->
       <header class="bg-white border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sticky top-0 z-20">
-        <h2 id="topbar-title" class="text-lg font-extrabold text-slate-900">Dashboard</h2>
+        <div class="flex items-center gap-3 min-w-0">
+          <h2 id="topbar-title" class="text-lg font-extrabold text-slate-900 truncate">Dashboard</h2>
+          <span id="sync-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold">
+            <i class="fa-solid fa-circle-notch fa-spin"></i> Sync Sheet...
+          </span>
+        </div>
         <div class="flex items-center gap-2">
+          <button onclick="syncFromSheet(true)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs transition" title="Sinkronkan ulang dari Google Sheets">
+            <i class="fa-solid fa-rotate"></i>
+          </button>
           <button onclick="openModal('modal-produk')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
             <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Tambah Produk</span>
           </button>
@@ -154,167 +161,167 @@
 
       <main class="flex-1 min-w-0 px-4 sm:px-6 py-6 space-y-6">
 
-      <!-- Ringkasan Statistik (Kartu Pertama Hijau Tegas Gawain) -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-emerald-700 text-white rounded-2xl p-5 shadow-md flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Total Produk</p>
-            <p id="stat-total-produk" class="text-3xl font-extrabold mt-1">0</p>
-          </div>
-          <div class="w-11 h-11 rounded-xl bg-white/15 text-white flex items-center justify-center text-lg">
-            <i class="fa-solid fa-box-open"></i>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Produk Tersedia</p>
-            <p id="stat-produk-aktif" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
-          </div>
-          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
-            <i class="fa-solid fa-check-double"></i>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Iklan Aktif / Pending</p>
-            <p id="stat-total-iklan" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
-          </div>
-          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
-            <i class="fa-solid fa-bullhorn"></i>
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 1: Dashboard (Gaya Seller Centre) -->
-      <section id="section-dashboard" class="space-y-5">
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Yang Perlu Dilakukan</h3>
-            <span class="text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Performa Toko: Sangat Baik</span>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-              <p id="dash-perlu-proses" class="text-xl font-extrabold text-emerald-600">0</p>
-              <p class="text-[11px] text-slate-500 mt-1">Perlu Diproses</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-              <p id="dash-produk-live" class="text-xl font-extrabold text-slate-900">0</p>
-              <p class="text-[11px] text-slate-500 mt-1">Produk Live</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-              <p id="dash-stok-habis" class="text-xl font-extrabold text-amber-600">0</p>
-              <p class="text-[11px] text-slate-500 mt-1">Stok Habis / Off</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-              <p id="dash-iklan-aktif" class="text-xl font-extrabold text-blue-600">0</p>
-              <p class="text-[11px] text-slate-500 mt-1">Iklan Diajukan</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-            <h4 class="font-bold text-slate-900 text-sm mb-2">Rekomendasi Bisnis</h4>
-            <p class="text-xs text-slate-500 mb-3">Iklankan produk unggulan Anda agar tampil paling atas di marketplace <strong>UMKM Gawain</strong>.</p>
-            <button onclick="switchTab('produk')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition">
-              <i class="fa-solid fa-bullhorn mr-1"></i> Pilih Produk untuk Diiklankan
-            </button>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-            <h4 class="font-bold text-slate-900 text-sm mb-2">Kelengkapan Profil Toko</h4>
-            <p class="text-xs text-slate-500 mb-3">Pastikan <strong>Logo Toko</strong> dan <strong>Deskripsi</strong> sudah terisi agar pembeli di Mekar Baru lebih percaya.</p>
-            <button onclick="switchTab('profil')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-              <i class="fa-solid fa-pen-to-square mr-1"></i> Atur Profil Toko
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 2: Katalog Produk -->
-      <section id="section-produk" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          <div class="relative flex-1 max-w-md">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input id="search-produk" type="text" oninput="renderDashboard()" placeholder="Cari nama produk..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          </div>
-          <button onclick="openModal('modal-produk')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-plus"></i> Tambah Produk Baru
-          </button>
-        </div>
-        <div id="grid-produk" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </section>
-
-      <!-- Section Status Iklan -->
-      <section id="section-iklan" class="hidden space-y-4">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs sm:text-sm text-emerald-900 flex items-start gap-3">
-          <i class="fa-solid fa-circle-info text-emerald-600 mt-0.5"></i>
-          <p>Setiap pengajuan iklan akan masuk ke <strong>Panel Gawain (Admin)</strong>. Setelah di-ACC, produk Anda otomatis tampil paling atas di marketplace <strong>UMKM Gawain</strong>.</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
-                <tr>
-                  <th class="px-5 py-3.5">Produk</th>
-                  <th class="px-5 py-3.5">Durasi</th>
-                  <th class="px-5 py-3.5">Biaya</th>
-                  <th class="px-5 py-3.5">Status Admin</th>
-                </tr>
-              </thead>
-              <tbody id="table-iklan-body" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 3: Profil Toko (Ubah Logo & Nama Toko) -->
-      <section id="section-profil" class="hidden">
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <!-- Ringkasan Statistik -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-emerald-700 text-white rounded-2xl p-5 shadow-md flex items-center justify-between">
             <div>
-              <h3 class="font-bold text-slate-900 text-base">Informasi Dasar Toko</h3>
-              <p class="text-xs text-slate-500">Perubahan akan langsung tampil di header portal & marketplace UMKM Gawain.</p>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Total Produk</p>
+              <p id="stat-total-produk" class="text-3xl font-extrabold mt-1">0</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-white/15 text-white flex items-center justify-center text-lg">
+              <i class="fa-solid fa-box-open"></i>
             </div>
           </div>
-          <form onsubmit="handleSimpanProfil(event)" class="p-6 space-y-6 max-w-2xl">
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 sm:items-center">
-              <label for="profil-nama-toko" class="text-xs font-semibold text-slate-600">Nama Toko</label>
-              <div class="sm:col-span-3">
-                <input id="profil-nama-toko" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Produk Tersedia</p>
+              <p id="stat-produk-aktif" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-check-double"></i>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Iklan Aktif / Pending</p>
+              <p id="stat-total-iklan" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-bullhorn"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 1: Dashboard -->
+        <section id="section-dashboard" class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">Yang Perlu Dilakukan</h3>
+              <span class="text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Performa Toko: Sangat Baik</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <p id="dash-perlu-proses" class="text-xl font-extrabold text-emerald-600">0</p>
+                <p class="text-[11px] text-slate-500 mt-1">Pesanan Masuk</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <p id="dash-produk-live" class="text-xl font-extrabold text-slate-900">0</p>
+                <p class="text-[11px] text-slate-500 mt-1">Produk Live</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <p id="dash-stok-habis" class="text-xl font-extrabold text-amber-600">0</p>
+                <p class="text-[11px] text-slate-500 mt-1">Stok Habis / Off</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <p id="dash-iklan-aktif" class="text-xl font-extrabold text-blue-600">0</p>
+                <p class="text-[11px] text-slate-500 mt-1">Iklan Diajukan</p>
               </div>
             </div>
+          </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 sm:items-center">
-              <label class="text-xs font-semibold text-slate-600">Logo Toko</label>
-              <div class="sm:col-span-3 flex flex-wrap items-center gap-4">
-                <div id="profil-logo-preview" class="w-20 h-20 rounded-full bg-slate-900 text-emerald-400 font-extrabold text-2xl flex items-center justify-center overflow-hidden border-2 border-slate-200 flex-shrink-0">
-                  G
-                </div>
-                <div class="space-y-1.5">
-                  <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition">
-                    <i class="fa-solid fa-camera text-emerald-600"></i> Ubah Logo Toko
-                    <input id="input-logo-toko" type="file" accept="image/*" class="hidden" onchange="handleUploadLogo(event)">
-                  </label>
-                  <p class="text-[11px] text-slate-400">Rekomendasi 300×300px • Format JPG, JPEG, PNG.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 sm:items-start">
-              <label for="profil-deskripsi-toko" class="text-xs font-semibold text-slate-600 sm:pt-2.5">Deskripsi Toko</label>
-              <div class="sm:col-span-3">
-                <textarea id="profil-deskripsi-toko" rows="3" placeholder="Ceritakan keunggulan toko atau jam buka Anda..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-              </div>
-            </div>
-
-            <div class="pt-2 flex justify-end">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
-                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Perubahan Profil
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+              <h4 class="font-bold text-slate-900 text-sm mb-2">Rekomendasi Bisnis</h4>
+              <p class="text-xs text-slate-500 mb-3">Iklankan produk unggulan Anda agar tampil paling atas di marketplace <strong>UMKM Gawain</strong>.</p>
+              <button onclick="switchTab('produk')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition">
+                <i class="fa-solid fa-bullhorn mr-1"></i> Pilih Produk untuk Diiklankan
               </button>
             </div>
-          </form>
-        </div>
-      </section>
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+              <h4 class="font-bold text-slate-900 text-sm mb-2">Kelengkapan Profil Toko</h4>
+              <p class="text-xs text-slate-500 mb-3">Pastikan <strong>Logo Toko</strong> dan <strong>Deskripsi</strong> sudah terisi agar pembeli di Mekar Baru lebih percaya.</p>
+              <button onclick="switchTab('profil')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Atur Profil Toko
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Katalog Produk -->
+        <section id="section-produk" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <div class="relative flex-1 max-w-md">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input id="search-produk" type="text" oninput="renderDashboard()" placeholder="Cari nama produk..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <button onclick="openModal('modal-produk')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Tambah Produk Baru
+            </button>
+          </div>
+          <div id="grid-produk" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- Section 3: Status Iklan -->
+        <section id="section-iklan" class="hidden space-y-4">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs sm:text-sm text-emerald-900 flex items-start gap-3">
+            <i class="fa-solid fa-circle-info text-emerald-600 mt-0.5"></i>
+            <p>Setiap pengajuan iklan langsung dikirim ke <strong>Google Sheets & Panel Gawain (Admin)</strong>. Setelah di-ACC, produk Anda otomatis tampil paling atas di marketplace <strong>UMKM Gawain</strong>.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                  <tr>
+                    <th class="px-5 py-3.5">Produk</th>
+                    <th class="px-5 py-3.5">Durasi</th>
+                    <th class="px-5 py-3.5">Biaya</th>
+                    <th class="px-5 py-3.5">Status Admin</th>
+                  </tr>
+                </thead>
+                <tbody id="table-iklan-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Profil Toko -->
+        <section id="section-profil" class="hidden">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Informasi Dasar Toko</h3>
+                <p class="text-xs text-slate-500">Perubahan akan langsung disinkronkan ke Google Sheets & marketplace UMKM Gawain.</p>
+              </div>
+            </div>
+            <form onsubmit="handleSimpanProfil(event)" class="p-6 space-y-6 max-w-2xl">
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 sm:items-center">
+                <label for="profil-nama-toko" class="text-xs font-semibold text-slate-600">Nama Toko</label>
+                <div class="sm:col-span-3">
+                  <input id="profil-nama-toko" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 sm:items-center">
+                <label class="text-xs font-semibold text-slate-600">Logo Toko</label>
+                <div class="sm:col-span-3 flex flex-wrap items-center gap-4">
+                  <div id="profil-logo-preview" class="w-20 h-20 rounded-full bg-slate-900 text-emerald-400 font-extrabold text-2xl flex items-center justify-center overflow-hidden border-2 border-slate-200 flex-shrink-0">
+                    G
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition">
+                      <i class="fa-solid fa-camera text-emerald-600"></i> Ubah Logo Toko
+                      <input id="input-logo-toko" type="file" accept="image/*" class="hidden" onchange="handleUploadLogo(event)">
+                    </label>
+                    <p class="text-[11px] text-slate-400">Rekomendasi 300×300px • Format JPG, JPEG, PNG.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 sm:items-start">
+                <label for="profil-deskripsi-toko" class="text-xs font-semibold text-slate-600 sm:pt-2.5">Deskripsi Toko</label>
+                <div class="sm:col-span-3">
+                  <textarea id="profil-deskripsi-toko" rows="3" placeholder="Ceritakan keunggulan toko atau jam buka Anda..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+                  <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Perubahan Profil
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
 
       </main>
     </div>
@@ -347,20 +354,7 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Singkat</label>
           <textarea id="input-produk-deskripsi" name="deskripsi" rows="2" placeholder="Isian, level pedas, atau catatan lainnya..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Harga (Rp)</label>
-            <input required name="harga" type="number" min="1000" step="500" placeholder="18000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Stok</label>
-            <input required name="stok" type="number" min="0" value="10" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Singkat</label>
-          <textarea name="deskripsi" rows="2" placeholder="Isian, level pedas, atau catatan lainnya..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-        </div>
+
         <!-- Upload Gambar dari Device (Min 1, Maks 4) -->
         <div>
           <div class="flex items-center justify-between mb-1">
@@ -387,6 +381,7 @@
           <div id="container-variasi" class="space-y-2"></div>
           <p class="text-[11px] text-slate-400 mt-1">Contoh nama: <em>Level Pedas</em> • opsi: <em>Level 1, Level 2, Level 3</em></p>
         </div>
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modal-produk')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Batal</button>
           <button id="btn-submit-produk" type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Simpan Produk</button>
@@ -416,7 +411,7 @@
             <option value="14 Hari|45000">14 Hari — Rp 45.000</option>
           </select>
         </div>
-        <p class="text-xs text-slate-500">Pengajuan akan diteruskan ke <strong>Panel Gawain</strong> untuk di-ACC oleh Admin.</p>
+        <p class="text-xs text-slate-500">Pengajuan akan diteruskan ke <strong>Google Sheets & Panel Gawain</strong> untuk di-ACC oleh Admin.</p>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modal-iklan')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Batal</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold flex items-center gap-1.5">
@@ -427,62 +422,391 @@
     </div>
   </div>
 
-  <!-- JavaScript Logika Mitra Gawain -->
+  <!-- JavaScript Logika Mitra Gawain (Sinkron Google Sheets + Apps Script) -->
   <script>
+    const GAWAIN_API_URL = 'https://script.google.com/macros/s/AKfycbw-STUJ5oEFHF_ALnuLX2fpgmZAvLXTHBwBWlxrtQYrtKUZp8VWetbowHxcEhmBMZK3/exec';
     const PANEL_STORAGE_KEY = 'gawain_panel_data_v1';
     const MITRA_STORAGE_KEY = 'gawain_mitra_products_v1';
     const SESSION_KEY = 'gawain_mitra_session_v1';
     const PROFIL_STORAGE_KEY = 'gawain_mitra_profiles_v1';
 
+    let activeMitra = null;
+    let sheetMitras = [];
+    let sheetPesanan = [];
+    let products = loadProducts();
+    let ads = loadAds();
     let tempLogoDataUrl = '';
-
-    const defaultMitraAccounts = [
-      { id: 'MTR-01', pin: '1234', nama: 'Warung Seblak Teh Rina', kategori: 'Kuliner', desa: 'Mekar Baru' },
-      { id: 'MTR-02', pin: '1234', nama: 'Es Kopi Susu Pesisir', kategori: 'Minuman & Kopi', desa: 'Waliwis' },
-      { id: 'MTR-03', pin: '1234', nama: 'Toko Sembako Berkah', kategori: 'Sembako', desa: 'Jenggot' }
-    ];
-
-    const defaultProducts = [
-      {
-        id: 'PRD-01',
-        mitraId: 'MTR-01',
-        nama: 'Seblak Spesial Komplit',
-        harga: 18000,
-        stok: 25,
-        deskripsi: 'Isian kerupuk, makaroni, bakso, sosis, dan ceker.',
-        gambar: 'https://placehold.co/600x400/fef3c7/92400e?text=Seblak+Spesial',
-        gambarList: ['https://placehold.co/600x400/fef3c7/92400e?text=Seblak+Spesial'],
-        variasi: [{ nama: 'Level Pedas', opsi: ['Level 1', 'Level 2', 'Level 3', 'Level 5'] }],
-        aktif: true
-      },
-      {
-        id: 'PRD-02',
-        mitraId: 'MTR-01',
-        nama: 'Seblak Tulang Pedas',
-        harga: 15000,
-        stok: 15,
-        deskripsi: 'Level pedas 1 sampai 5 sesuai selera.',
-        gambar: 'https://placehold.co/600x400/fee2e2/991b1b?text=Seblak+Tulang',
-        gambarList: ['https://placehold.co/600x400/fee2e2/991b1b?text=Seblak+Tulang'],
-        variasi: [{ nama: 'Level Pedas', opsi: ['Sedang', 'Pedas', 'Extra Pedas'] }],
-        aktif: true
-      },
-      {
-        id: 'PRD-03',
-        mitraId: 'MTR-02',
-        nama: 'Es Kopi Gula Aren',
-        harga: 15000,
-        stok: 40,
-        deskripsi: 'Espresso robusta dengan susu segar dan gula aren asli.',
-        gambar: 'https://placehold.co/600x400/e0f2fe/075985?text=Es+Kopi+Aren',
-        gambarList: ['https://placehold.co/600x400/e0f2fe/075985?text=Es+Kopi+Aren'],
-        variasi: [{ nama: 'Ukuran', opsi: ['Regular', 'Large'] }],
-        aktif: true
-      }
-    ];
-
     let tempGambarList = [];
     let tempVariasi = [];
+
+    function setSyncBadge(mode, text) {
+      const el = document.getElementById('sync-badge');
+      if (!el) return;
+      if (mode === 'loading') {
+        el.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold';
+        el.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> ${text}`;
+      } else if (mode === 'online') {
+        el.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold';
+        el.innerHTML = `<i class="fa-solid fa-cloud-arrow-down"></i> ${text}`;
+      } else {
+        el.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold';
+        el.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${text}`;
+      }
+    }
+
+    async function gawainPost(payload) {
+      try {
+        await fetch(GAWAIN_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        showToast('Gagal kirim ke Sheet (tersimpan lokal sementara).', 'error');
+      }
+    }
+
+    function loadProducts() {
+      try {
+        const raw = localStorage.getItem(MITRA_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveProducts() {
+      try {
+        localStorage.setItem(MITRA_STORAGE_KEY, JSON.stringify(products));
+      } catch (e) {}
+    }
+
+    function loadAds() {
+      try {
+        const raw = localStorage.getItem(PANEL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.iklan)) return parsed.iklan;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveLocalAds() {
+      try {
+        const raw = localStorage.getItem(PANEL_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : { drivers: [], mitras: [], pesanan: [], iklan: [] };
+        parsed.iklan = ads;
+        localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(parsed));
+      } catch (e) {}
+    }
+
+    async function syncFromSheet(showNotice = false) {
+      setSyncBadge('loading', 'Sync Sheet...');
+      try {
+        const res = await fetch(`${GAWAIN_API_URL}?action=getAll`);
+        const json = await res.json();
+        if (json && json.status === 'ok') {
+          sheetMitras = (json.mitra || []).map(m => ({
+            id: String(m.id_mitra || '').toUpperCase(),
+            pin: String(m.pin || '1234'),
+            nama: String(m.nama_toko || ''),
+            kategori: String(m.kategori || 'Kuliner'),
+            desa: String(m.desa || 'Mekar Baru'),
+            wa: String(m.wa || ''),
+            status: String(m.status || 'Aktif'),
+            deskripsi: String(m.deskripsi || ''),
+            logo: String(m.logo_url || '')
+          }));
+
+          sheetPesanan = (json.pesanan || []).map(p => ({
+            id: String(p.id_order || ''),
+            mitra: String(p.mitra || ''),
+            status: String(p.status || 'Menunggu')
+          }));
+
+          if (Array.isArray(json.iklan)) {
+            ads = json.iklan.map(i => ({
+              id: String(i.id_iklan || ''),
+              produk: String(i.nama_produk || ''),
+              mitra: String(i.nama_mitra || ''),
+              durasi: String(i.durasi || '7 Hari'),
+              biaya: Number(i.biaya || 0),
+              status: String(i.status_acc || 'Pending')
+            }));
+            saveLocalAds();
+          }
+
+          if (Array.isArray(json.produk) && json.produk.length > 0) {
+            const localMap = new Map(products.map(p => [p.id, p]));
+            json.produk.forEach(sp => {
+              const id = String(sp.id_produk || '');
+              if (!id) return;
+              const existing = localMap.get(id);
+              localMap.set(id, {
+                id,
+                mitraId: String(sp.id_mitra || '').toUpperCase(),
+                nama: String(sp.nama_produk || sp.nama || ''),
+                harga: Number(sp.harga || 0),
+                stok: Number(sp.stok ?? 0),
+                deskripsi: String(sp.deskripsi || ''),
+                gambar: existing?.gambar || String(sp.gambar_url || getFallbackImage(sp.nama_produk || sp.nama)),
+                gambarList: existing?.gambarList || [String(sp.gambar_url || getFallbackImage(sp.nama_produk || sp.nama))],
+                variasi: existing?.variasi || [],
+                aktif: String(sp.status || 'Aktif') !== 'Nonaktif'
+              });
+            });
+            products = Array.from(localMap.values());
+            saveProducts();
+          }
+
+          // Simpan cache mitra ke localStorage panel
+          try {
+            const raw = localStorage.getItem(PANEL_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : { drivers: [], mitras: [], pesanan: [], iklan: [] };
+            parsed.mitras = sheetMitras;
+            parsed.pesanan = sheetPesanan;
+            parsed.iklan = ads;
+            localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(parsed));
+          } catch (e) {}
+
+          if (activeMitra) {
+            const refreshed = sheetMitras.find(m => m.id === activeMitra.id);
+            if (refreshed) {
+              activeMitra = { ...activeMitra, ...refreshed };
+              localStorage.setItem(SESSION_KEY, JSON.stringify(activeMitra));
+              applyProfilToHeader();
+            }
+            renderDashboard();
+          }
+
+          setSyncBadge('online', 'Sheet Terhubung');
+          if (showNotice) showToast('Data berhasil disinkronkan dari Google Sheets!');
+          return true;
+        }
+        throw new Error('Invalid response');
+      } catch (e) {
+        // Fallback ke cache lokal panel jika offline
+        try {
+          const raw = localStorage.getItem(PANEL_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.mitras)) {
+              sheetMitras = parsed.mitras.map(m => ({
+                id: String(m.id || '').toUpperCase(),
+                pin: String(m.pin || '1234'),
+                nama: String(m.nama || ''),
+                kategori: String(m.kategori || 'Kuliner'),
+                desa: String(m.desa || 'Mekar Baru'),
+                wa: String(m.wa || ''),
+                status: String(m.status || 'Aktif')
+              }));
+            }
+          }
+        } catch (err) {}
+
+        setSyncBadge('offline', 'Mode Cache Lokal');
+        if (showNotice) showToast('Gagal terhubung ke Sheet, memakai data lokal.', 'error');
+        return false;
+      }
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function getFallbackImage(nama) {
+      const label = encodeURIComponent((nama || 'Produk').trim().slice(0, 22));
+      return `https://placehold.co/600x400/ecfdf5/065f46?text=${label}`;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const bg = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+      const el = document.createElement('div');
+      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
+      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-x-4');
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // Login langsung memeriksa Google Sheets
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-login');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memeriksa Sheet...';
+
+      await syncFromSheet(false);
+
+      const inputId = document.getElementById('login-id').value.trim().toUpperCase();
+      const inputPin = document.getElementById('login-pin').value.trim();
+
+      const candidate = sheetMitras.find(m => m.id.toUpperCase() === inputId);
+      const validPin = candidate ? String(candidate.pin || '1234') : '';
+
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+
+      if (!candidate || inputPin !== validPin) {
+        showToast('ID Mitra tidak ditemukan di Sheet atau PIN salah.', 'error');
+        return;
+      }
+
+      activeMitra = candidate;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(activeMitra));
+      showAppScreen();
+      showToast(`Selamat datang, ${activeMitra.nama}!`);
+    }
+
+    function handleLogout() {
+      activeMitra = null;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('form-login').reset();
+      showToast('Anda telah keluar dari Mitra Gawain.', 'info');
+    }
+
+    function showAppScreen() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+      applyProfilToHeader();
+      renderDashboard();
+      switchTab('dashboard');
+    }
+
+    function getSavedProfil(mitraId) {
+      try {
+        const all = JSON.parse(localStorage.getItem(PROFIL_STORAGE_KEY) || '{}');
+        return all[mitraId] || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function applyProfilToHeader() {
+      if (!activeMitra) return;
+      const profil = getSavedProfil(activeMitra.id);
+      const namaTampil = profil.nama || activeMitra.nama;
+      const logoTampil = profil.logo || activeMitra.logo || '';
+      const deskripsiTampil = profil.deskripsi || activeMitra.deskripsi || `Mitra resmi Gawain di Desa ${activeMitra.desa}, Kecamatan Mekar Baru.`;
+
+      document.getElementById('header-nama-usaha').textContent = namaTampil;
+      document.getElementById('header-meta').textContent = `${activeMitra.id} • Desa ${activeMitra.desa}`;
+
+      const namaInput = document.getElementById('profil-nama-toko');
+      const deskInput = document.getElementById('profil-deskripsi-toko');
+      const previewEl = document.getElementById('profil-logo-preview');
+      const sidebarLogo = document.getElementById('sidebar-logo');
+
+      if (namaInput) namaInput.value = namaTampil;
+      if (deskInput) deskInput.value = deskripsiTampil;
+      const logoHtml = logoTampil
+        ? `<img src="${logoTampil}" alt="Logo ${namaTampil}" class="w-full h-full object-cover">`
+        : 'G';
+      if (previewEl) previewEl.innerHTML = logoHtml;
+      if (sidebarLogo) sidebarLogo.innerHTML = logoHtml;
+      tempLogoDataUrl = logoTampil;
+    }
+
+    function handleUploadLogo(event) {
+      const file = (event.target.files || [])[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        tempLogoDataUrl = ev.target.result;
+        const previewEl = document.getElementById('profil-logo-preview');
+        if (previewEl) {
+          previewEl.innerHTML = `<img src="${tempLogoDataUrl}" alt="Preview Logo" class="w-full h-full object-cover">`;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleSimpanProfil(e) {
+      e.preventDefault();
+      if (!activeMitra) return;
+      const namaBaru = document.getElementById('profil-nama-toko').value.trim();
+      const deskBaru = document.getElementById('profil-deskripsi-toko').value.trim();
+      if (!namaBaru) {
+        showToast('Nama toko tidak boleh kosong.', 'error');
+        return;
+      }
+
+      activeMitra = { ...activeMitra, nama: namaBaru, deskripsi: deskBaru, logo: tempLogoDataUrl };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(activeMitra));
+
+      try {
+        const all = JSON.parse(localStorage.getItem(PROFIL_STORAGE_KEY) || '{}');
+        all[activeMitra.id] = { nama: namaBaru, logo: tempLogoDataUrl, deskripsi: deskBaru };
+        localStorage.setItem(PROFIL_STORAGE_KEY, JSON.stringify(all));
+      } catch (err) {}
+
+      applyProfilToHeader();
+      showToast('Profil toko disimpan & disinkronkan ke Sheet!');
+
+      await gawainPost({
+        action: 'updateMitraProfile',
+        id_mitra: activeMitra.id,
+        nama_toko: namaBaru,
+        deskripsi: deskBaru
+      });
+    }
+
+    function switchTab(tab) {
+      const tabs = ['dashboard', 'produk', 'iklan', 'profil'];
+      const titles = {
+        dashboard: 'Dashboard',
+        produk: 'Katalog Produk',
+        iklan: 'Status Iklan',
+        profil: 'Profil Toko'
+      };
+      document.getElementById('topbar-title').textContent = titles[tab] || 'Dashboard';
+
+      tabs.forEach(t => {
+        const sec = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? 'flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white text-emerald-950 shadow-sm whitespace-nowrap transition text-left'
+            : 'flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-100/90 hover:bg-emerald-900 whitespace-nowrap transition text-left';
+        }
+      });
+    }
+
+    function openModal(id) {
+      if (id === 'modal-produk') {
+        const editId = document.getElementById('edit-produk-id');
+        if (editId && !editId.value) {
+          document.getElementById('modal-produk-title').textContent = 'Tambah Produk Baru';
+          document.getElementById('btn-submit-produk').textContent = 'Simpan Produk';
+        }
+      }
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+      if (id === 'modal-produk') {
+        document.getElementById('edit-produk-id').value = '';
+        document.getElementById('form-produk').reset();
+        tempGambarList = [];
+        tempVariasi = [];
+        renderPreviewGambar();
+        renderInputVariasi();
+      }
+    }
 
     function handlePilihGambarDevice(event) {
       const files = Array.from(event.target.files || []);
@@ -566,226 +890,6 @@
       `).join('');
     }
 
-    function getFallbackImage(nama) {
-      const label = encodeURIComponent((nama || 'Produk').trim().slice(0, 22));
-      return `https://placehold.co/600x400/ecfdf5/065f46?text=${label}`;
-    }
-
-    let activeMitra = null;
-    let products = loadProducts();
-    let ads = loadAds();
-
-    function loadProducts() {
-      try {
-        const raw = localStorage.getItem(MITRA_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : structuredClone(defaultProducts);
-      } catch (e) {
-        return structuredClone(defaultProducts);
-      }
-    }
-
-    function saveProducts() {
-      localStorage.setItem(MITRA_STORAGE_KEY, JSON.stringify(products));
-    }
-
-    function loadAds() {
-      try {
-        const raw = localStorage.getItem(PANEL_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.iklan)) return parsed.iklan;
-        }
-      } catch (e) {}
-      return [
-        { id: 'IKL-01', produk: 'Seblak Spesial Komplit', mitra: 'Warung Seblak Teh Rina', durasi: '7 Hari', biaya: 25000, status: 'Pending' }
-      ];
-    }
-
-    function syncAdToPanel(newAd) {
-      ads.unshift(newAd);
-      try {
-        const raw = localStorage.getItem(PANEL_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          parsed.iklan = Array.isArray(parsed.iklan) ? [newAd, ...parsed.iklan] : [newAd];
-          localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(parsed));
-        }
-      } catch (e) {}
-    }
-
-    function formatRupiah(num) {
-      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const bg = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
-      const el = document.createElement('div');
-      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
-      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.classList.add('opacity-0', 'translate-x-4');
-        setTimeout(() => el.remove(), 300);
-      }, 2800);
-    }
-
-    // Login dengan ID Gawain & PIN
-    function handleLogin(e) {
-      e.preventDefault();
-      const inputId = document.getElementById('login-id').value.trim().toUpperCase();
-      const inputPin = document.getElementById('login-pin').value.trim();
-
-      const found = defaultMitraAccounts.find(m => m.id === inputId && m.pin === inputPin);
-      if (!found) {
-        showToast('ID Gawain atau PIN salah. Cek kembali atau hubungi Admin.', 'error');
-        return;
-      }
-
-      activeMitra = found;
-      localStorage.setItem(SESSION_KEY, JSON.stringify(found));
-      showAppScreen();
-      showToast(`Selamat datang, ${found.nama}!`);
-    }
-
-    function handleLogout() {
-      activeMitra = null;
-      localStorage.removeItem(SESSION_KEY);
-      document.getElementById('app-screen').classList.add('hidden');
-      document.getElementById('login-screen').classList.remove('hidden');
-      document.getElementById('form-login').reset();
-      showToast('Anda telah keluar dari Mitra Gawain.', 'info');
-    }
-
-    function showAppScreen() {
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-screen').classList.remove('hidden');
-      applyProfilToHeader();
-      renderDashboard();
-      switchTab('dashboard');
-    }
-
-    function getSavedProfil(mitraId) {
-      try {
-        const all = JSON.parse(localStorage.getItem(PROFIL_STORAGE_KEY) || '{}');
-        return all[mitraId] || {};
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function applyProfilToHeader() {
-      if (!activeMitra) return;
-      const profil = getSavedProfil(activeMitra.id);
-      const namaTampil = profil.nama || activeMitra.nama;
-      const logoTampil = profil.logo || '';
-      const deskripsiTampil = profil.deskripsi || `Mitra resmi Gawain di Desa ${activeMitra.desa}, Kecamatan Mekar Baru.`;
-
-      document.getElementById('header-nama-usaha').textContent = namaTampil;
-      document.getElementById('header-meta').textContent = `${activeMitra.id} • Desa ${activeMitra.desa}`;
-
-      const namaInput = document.getElementById('profil-nama-toko');
-      const deskInput = document.getElementById('profil-deskripsi-toko');
-      const previewEl = document.getElementById('profil-logo-preview');
-      const sidebarLogo = document.getElementById('sidebar-logo');
-      if (namaInput) namaInput.value = namaTampil;
-      if (deskInput) deskInput.value = deskripsiTampil;
-      if (previewEl) {
-        previewEl.innerHTML = logoTampil
-          ? `<img src="${logoTampil}" alt="Logo ${namaTampil}" class="w-full h-full object-cover">`
-          : 'G';
-      }
-      if (sidebarLogo) {
-        sidebarLogo.innerHTML = logoTampil
-          ? `<img src="${logoTampil}" alt="Logo ${namaTampil}" class="w-full h-full object-cover">`
-          : 'G';
-      }
-      tempLogoDataUrl = logoTampil;
-    }
-
-    function handleUploadLogo(event) {
-      const file = (event.target.files || [])[0];
-      if (!file || !file.type.startsWith('image/')) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        tempLogoDataUrl = ev.target.result;
-        const previewEl = document.getElementById('profil-logo-preview');
-        if (previewEl) {
-          previewEl.innerHTML = `<img src="${tempLogoDataUrl}" alt="Preview Logo" class="w-full h-full object-cover">`;
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function handleSimpanProfil(e) {
-      e.preventDefault();
-      if (!activeMitra) return;
-      const namaBaru = document.getElementById('profil-nama-toko').value.trim();
-      const deskBaru = document.getElementById('profil-deskripsi-toko').value.trim();
-      if (!namaBaru) {
-        showToast('Nama toko tidak boleh kosong.', 'error');
-        return;
-      }
-
-      try {
-        const all = JSON.parse(localStorage.getItem(PROFIL_STORAGE_KEY) || '{}');
-        all[activeMitra.id] = { nama: namaBaru, logo: tempLogoDataUrl, deskripsi: deskBaru };
-        localStorage.setItem(PROFIL_STORAGE_KEY, JSON.stringify(all));
-      } catch (err) {}
-
-      applyProfilToHeader();
-      showToast('Profil toko berhasil diperbarui!');
-    }
-
-    function switchTab(tab) {
-      const tabs = ['dashboard', 'produk', 'iklan', 'profil'];
-      const titles = {
-        dashboard: 'Dashboard',
-        produk: 'Katalog Produk',
-        iklan: 'Status Iklan',
-        profil: 'Profil Toko'
-      };
-      const topbarTitle = document.getElementById('topbar-title');
-      if (topbarTitle) topbarTitle.textContent = titles[tab] || 'Dashboard';
-      tabs.forEach(t => {
-        const sec = document.getElementById(`section-${t}`);
-        const btn = document.getElementById(`tab-btn-${t}`);
-        if (sec) sec.classList.toggle('hidden', t !== tab);
-        if (btn) {
-          btn.className = t === tab
-            ? 'flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white text-emerald-950 shadow-sm whitespace-nowrap transition text-left'
-            : 'flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-100/90 hover:bg-emerald-900 whitespace-nowrap transition text-left';
-        }
-      });
-    }
-
-    function openModal(id) {
-      if (id === 'modal-produk') {
-        const editId = document.getElementById('edit-produk-id');
-        if (editId && !editId.value) {
-          document.getElementById('modal-produk-title').textContent = 'Tambah Produk Baru';
-          document.getElementById('btn-submit-produk').textContent = 'Simpan Produk';
-        }
-      }
-      const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-      if (id === 'modal-produk') {
-        document.getElementById('edit-produk-id').value = '';
-        document.getElementById('form-produk').reset();
-        tempGambarList = [];
-        tempVariasi = [];
-        renderPreviewGambar();
-        renderInputVariasi();
-      }
-    }
-
     function openEditProduk(produkId) {
       const p = products.find(x => x.id === produkId);
       if (!p) return;
@@ -811,8 +915,11 @@
     }
 
     function renderDashboard() {
-      const myProducts = products.filter(p => p.mitraId === activeMitra.id);
-      const myAds = ads.filter(a => a.mitra === activeMitra.nama);
+      if (!activeMitra) return;
+      const myProducts = products.filter(p => String(p.mitraId || '').toUpperCase() === activeMitra.id.toUpperCase());
+      const myAds = ads.filter(a => String(a.mitra || '').toLowerCase() === String(activeMitra.nama || '').toLowerCase());
+      const myPendingOrders = sheetPesanan.filter(p => String(p.mitra || '').toLowerCase() === String(activeMitra.nama || '').toLowerCase() && p.status !== 'Selesai');
+
       const searchQ = (document.getElementById('search-produk')?.value || '').toLowerCase().trim();
       const filteredProducts = searchQ
         ? myProducts.filter(p => p.nama.toLowerCase().includes(searchQ))
@@ -823,66 +930,66 @@
       document.getElementById('stat-produk-aktif').textContent = produkAktifCount;
       document.getElementById('stat-total-iklan').textContent = myAds.length;
 
-      const dPerlu = document.getElementById('dash-perlu-proses');
-      const dLive = document.getElementById('dash-produk-live');
-      const dHabis = document.getElementById('dash-stok-habis');
-      const dIklan = document.getElementById('dash-iklan-aktif');
-      if (dPerlu) dPerlu.textContent = 0;
-      if (dLive) dLive.textContent = produkAktifCount;
-      if (dHabis) dHabis.textContent = myProducts.length - produkAktifCount;
-      if (dIklan) dIklan.textContent = myAds.length;
+      document.getElementById('dash-perlu-proses').textContent = myPendingOrders.length;
+      document.getElementById('dash-produk-live').textContent = produkAktifCount;
+      document.getElementById('dash-stok-habis').textContent = myProducts.length - produkAktifCount;
+      document.getElementById('dash-iklan-aktif').textContent = myAds.length;
 
       // Render Grid Produk
       const grid = document.getElementById('grid-produk');
+      if (filteredProducts.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">Belum ada produk. Klik <strong>Tambah Produk</strong> untuk mulai berjualan.</div>`;
+      } else {
         grid.innerHTML = filteredProducts.map(p => {
           const daftarGambar = Array.isArray(p.gambarList) && p.gambarList.length ? p.gambarList : [p.gambar || getFallbackImage(p.nama)];
           const variasiList = Array.isArray(p.variasi) ? p.variasi : [];
           return `
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col justify-between">
-            <div>
-              <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden">
-                <img
-                  src="${daftarGambar[0]}"
-                  alt="${p.nama}"
-                  onerror="this.onerror=null;this.src='${getFallbackImage(p.nama)}';"
-                  class="w-full h-full object-cover"
-                >
-                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold shadow-sm ${p.aktif && p.stok > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
-                  ${p.aktif && p.stok > 0 ? 'Tersedia' : 'Nonaktif / Habis'}
-                </span>
-                <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 text-slate-700 shadow-sm">
-                  Stok: ${p.stok}
-                </span>
-                ${daftarGambar.length > 1 ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-900/75 text-white"><i class="fa-regular fa-images mr-1"></i>${daftarGambar.length} Foto</span>` : ''}
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+                  <img
+                    src="${daftarGambar[0]}"
+                    alt="${p.nama}"
+                    onerror="this.onerror=null;this.src='${getFallbackImage(p.nama)}';"
+                    class="w-full h-full object-cover"
+                  >
+                  <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold shadow-sm ${p.aktif && p.stok > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                    ${p.aktif && p.stok > 0 ? 'Tersedia' : 'Nonaktif / Habis'}
+                  </span>
+                  <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 text-slate-700 shadow-sm">
+                    Stok: ${p.stok}
+                  </span>
+                  ${daftarGambar.length > 1 ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-900/75 text-white"><i class="fa-regular fa-images mr-1"></i>${daftarGambar.length} Foto</span>` : ''}
+                </div>
+                <div class="p-5 pb-3">
+                  <h4 class="font-bold text-slate-900 text-base">${p.nama}</h4>
+                  <p class="text-emerald-600 font-extrabold text-sm mt-0.5">${formatRupiah(p.harga)}</p>
+                  <p class="text-xs text-slate-500 mt-2 line-clamp-2">${p.deskripsi || 'Tidak ada deskripsi tambahan.'}</p>
+                  ${variasiList.length ? `
+                    <div class="flex flex-wrap gap-1 mt-2.5">
+                      ${variasiList.map(v => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-medium">${v.nama}: ${v.opsi.join(', ')}</span>`).join('')}
+                    </div>
+                  ` : ''}
+                </div>
               </div>
-              <div class="p-5 pb-3">
-                <h4 class="font-bold text-slate-900 text-base">${p.nama}</h4>
-                <p class="text-emerald-600 font-extrabold text-sm mt-0.5">${formatRupiah(p.harga)}</p>
-                <p class="text-xs text-slate-500 mt-2 line-clamp-2">${p.deskripsi || 'Tidak ada deskripsi tambahan.'}</p>
-                ${variasiList.length ? `
-                  <div class="flex flex-wrap gap-1 mt-2.5">
-                    ${variasiList.map(v => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-medium">${v.nama}: ${v.opsi.join(', ')}</span>`).join('')}
-                  </div>
-                ` : ''}
+              <div class="flex gap-2 px-5 pb-5 pt-3 border-t border-slate-100">
+                <button onclick="openIklanModal('${p.id}')" class="flex-1 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-bullhorn"></i> Iklankan
+                </button>
+                <button onclick="openEditProduk('${p.id}')" class="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition flex items-center gap-1" title="Ubah Produk">
+                  <i class="fa-solid fa-pen-to-square"></i> <span class="hidden sm:inline">Ubah</span>
+                </button>
+                <button onclick="toggleProduk('${p.id}')" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition" title="Ubah Status">
+                  <i class="fa-solid fa-power-off"></i>
+                </button>
+                <button onclick="hapusProduk('${p.id}')" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition" title="Hapus">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
               </div>
             </div>
-            <div class="flex gap-2 px-5 pb-5 pt-3 border-t border-slate-100">
-              <button onclick="openIklanModal('${p.id}')" class="flex-1 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-bullhorn"></i> Iklankan
-              </button>
-              <button onclick="openEditProduk('${p.id}')" class="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition flex items-center gap-1" title="Ubah Produk">
-                <i class="fa-solid fa-pen-to-square"></i> <span class="hidden sm:inline">Ubah</span>
-              </button>
-              <button onclick="toggleProduk('${p.id}')" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition" title="Ubah Status">
-                <i class="fa-solid fa-power-off"></i>
-              </button>
-              <button onclick="hapusProduk('${p.id}')" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition" title="Hapus">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </div>
-          </div>
-        `;
+          `;
         }).join('');
+      }
 
       // Render Tabel Iklan
       const tbody = document.getElementById('table-iklan-body');
@@ -907,7 +1014,7 @@
       }
     }
 
-    function handleTambahProduk(e) {
+    async function handleTambahProduk(e) {
       e.preventDefault();
       if (tempGambarList.length < 1) {
         showToast('Minimal unggah 1 foto produk dari perangkat Anda.', 'error');
@@ -917,6 +1024,9 @@
       const f = new FormData(e.target);
       const editId = document.getElementById('edit-produk-id').value;
       const nama = f.get('nama').trim();
+      const harga = Number(f.get('harga'));
+      const stok = Number(f.get('stok'));
+      const deskripsi = f.get('deskripsi').trim();
       const variasiBersih = tempVariasi
         .map(v => ({
           nama: v.nama.trim(),
@@ -930,9 +1040,9 @@
           products[idx] = {
             ...products[idx],
             nama,
-            harga: Number(f.get('harga')),
-            stok: Number(f.get('stok')),
-            deskripsi: f.get('deskripsi').trim(),
+            harga,
+            stok,
+            deskripsi,
             gambar: tempGambarList[0],
             gambarList: [...tempGambarList],
             variasi: variasiBersih
@@ -941,17 +1051,28 @@
         saveProducts();
         renderDashboard();
         closeModal('modal-produk');
-        showToast('Perubahan produk berhasil disimpan!');
+        showToast('Perubahan produk disimpan & dikirim ke Sheet!');
+
+        await gawainPost({
+          action: 'updateProduk',
+          id_produk: editId,
+          id_mitra: activeMitra.id,
+          nama_produk: nama,
+          harga,
+          stok,
+          deskripsi
+        });
         return;
       }
 
+      const newId = 'PRD-' + String(Date.now()).slice(-4);
       products.unshift({
-        id: 'PRD-' + String(Date.now()).slice(-4),
+        id: newId,
         mitraId: activeMitra.id,
         nama,
-        harga: Number(f.get('harga')),
-        stok: Number(f.get('stok')),
-        deskripsi: f.get('deskripsi').trim(),
+        harga,
+        stok,
+        deskripsi,
         gambar: tempGambarList[0],
         gambarList: [...tempGambarList],
         variasi: variasiBersih,
@@ -960,24 +1081,40 @@
       saveProducts();
       renderDashboard();
       closeModal('modal-produk');
-      showToast('Produk baru berhasil ditambahkan!');
+      showToast('Produk baru disimpan & dikirim ke Sheet!');
+
+      await gawainPost({
+        action: 'addProduk',
+        id_produk: newId,
+        id_mitra: activeMitra.id,
+        nama_produk: nama,
+        harga,
+        stok,
+        deskripsi,
+        status: 'Aktif'
+      });
     }
 
-    function toggleProduk(id) {
+    async function toggleProduk(id) {
       const p = products.find(x => x.id === id);
-      if (p) {
-        p.aktif = !p.aktif;
-        saveProducts();
-        renderDashboard();
-        showToast(`Status ${p.nama} diperbarui.`);
-      }
+      if (!p) return;
+      p.aktif = !p.aktif;
+      saveProducts();
+      renderDashboard();
+      showToast(`Status ${p.nama} diubah ke ${p.aktif ? 'Aktif' : 'Nonaktif'}.`);
+      await gawainPost({
+        action: 'updateProduk',
+        id_produk: p.id,
+        status: p.aktif ? 'Aktif' : 'Nonaktif'
+      });
     }
 
-    function hapusProduk(id) {
+    async function hapusProduk(id) {
       products = products.filter(x => x.id !== id);
       saveProducts();
       renderDashboard();
       showToast('Produk dihapus.', 'info');
+      await gawainPost({ action: 'deleteProduk', id_produk: id });
     }
 
     function openIklanModal(produkId) {
@@ -988,7 +1125,7 @@
       openModal('modal-iklan');
     }
 
-    function handleAjukanIklan(e) {
+    async function handleAjukanIklan(e) {
       e.preventDefault();
       const f = new FormData(e.target);
       const produkId = f.get('produkId');
@@ -1005,11 +1142,22 @@
         status: 'Pending'
       };
 
-      syncAdToPanel(newAd);
+      ads.unshift(newAd);
+      saveLocalAds();
       renderDashboard();
       closeModal('modal-iklan');
       switchTab('iklan');
-      showToast('Pengajuan iklan terkirim ke Panel Gawain!');
+      showToast('Pengajuan iklan terkirim ke Google Sheets & Panel Gawain!');
+
+      await gawainPost({
+        action: 'addIklan',
+        id_iklan: newAd.id,
+        nama_produk: newAd.produk,
+        nama_mitra: newAd.mitra,
+        durasi: newAd.durasi,
+        biaya: newAd.biaya,
+        status_acc: 'Pending'
+      });
     }
 
     // Cek sesi login tersimpan
@@ -1019,6 +1167,7 @@
         if (saved) {
           activeMitra = JSON.parse(saved);
           showAppScreen();
+          syncFromSheet(false);
         }
       } catch (e) {}
     };
