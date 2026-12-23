@@ -1,1 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Driver Gawain — Portal Kurir #GawainBeh</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen">
 
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ================= HALAMAN LOGIN DRIVER ================= -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10">
+      <!-- Header Brand -->
+      <div class="bg-emerald-950 px-6 py-7 text-center text-white relative overflow-hidden">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500 text-emerald-950 flex items-center justify-center text-2xl font-extrabold shadow-lg shadow-emerald-500/30 mb-3">
+          <i class="fa-solid fa-motorcycle"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Driver Gawain</h1>
+        <p class="text-xs text-emerald-300 font-medium mt-1">#GawainBeh • Portal Kurir Mekar Baru</p>
+      </div>
+
+      <!-- Form Login -->
+      <div class="p-6 sm:p-8 space-y-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Masuk Kru Gawain</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Gunakan ID Driver Gawain dan PIN dari Admin untuk melihat pesanan.</p>
+        </div>
+
+        <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label for="login-id" class="block text-xs font-semibold text-slate-700 mb-1.5">ID Driver Gawain</label>
+            <div class="relative">
+              <i class="fa-solid fa-id-badge absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input id="login-id" type="text" required placeholder="Contoh: DRV-01" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            </div>
+          </div>
+
+          <div>
+            <label for="login-pin" class="block text-xs font-semibold text-slate-700 mb-1.5">PIN</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input id="login-pin" type="password" inputmode="numeric" required placeholder="Masukkan 4-6 digit PIN" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-md shadow-emerald-700/20 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> Masuk Driver Gawain
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="flex-shrink mx-3 text-[11px] font-medium text-slate-400 uppercase">Belum jadi driver?</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <!-- Tombol Daftar Driver -> WhatsApp Admin -->
+        <a
+          href="https://wa.me/6285111311421?text=Halo%20Admin%20Gawain%20(%23GawainBeh)%2C%20saya%20ingin%20Daftar%20Driver%20Kurir%20Lokal%20di%20Kecamatan%20Mekar%20Baru."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-3 rounded-xl bg-green-500 hover:bg-green-600 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2"
+        >
+          <i class="fa-brands fa-whatsapp text-lg"></i> Daftar Driver via WhatsApp
+        </a>
+
+        <!-- Info Akun Demo -->
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200/80 p-3 text-[11px] text-emerald-900">
+          <p class="font-semibold mb-1"><i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i> Akun Demo Uji Coba:</p>
+          <p>ID Driver: <strong>DRV-01</strong> • PIN: <strong>1234</strong> (Rizky Pratama)</p>
+          <p>ID Driver: <strong>DRV-02</strong> • PIN: <strong>1234</strong> (Dedi Supriyadi)</p>
+          <p>ID Driver: <strong>DRV-03</strong> • PIN: <strong>1234</strong> (Fajar Hidayat)</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HALAMAN DASHBOARD DRIVER ================= -->
+  <div id="app-screen" class="hidden min-h-screen flex flex-col lg:flex-row bg-slate-100">
+    <!-- Sidebar Hijau Tua Gawain -->
+    <aside class="w-full lg:w-64 bg-emerald-950 text-emerald-100 flex flex-col flex-shrink-0 lg:min-h-screen shadow-xl">
+      <!-- Brand / Driver -->
+      <div class="p-5 border-b border-emerald-900/80 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white text-emerald-950 font-extrabold flex items-center justify-center text-lg flex-shrink-0 shadow">
+          <i class="fa-solid fa-motorcycle"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="driver-nama-header" class="font-bold text-sm text-white truncate">Nama Driver</h1>
+          <p id="driver-meta-header" class="text-[11px] text-emerald-300 font-medium truncate">DRV • Area</p>
+        </div>
+      </div>
+
+      <!-- Menu Navigasi Samping -->
+      <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible flex-1">
+        <p class="hidden lg:block px-3 pt-2 pb-1 text-[10px] font-bold tracking-wider uppercase text-emerald-400/80">Utama</p>
+        <button id="tab-btn-dashboard" onclick="switchTab('dashboard')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white text-emerald-950 shadow-sm whitespace-nowrap transition text-left">
+          <i class="fa-solid fa-gauge-high w-5 text-center"></i> <span>Dashboard</span>
+        </button>
+
+        <p class="hidden lg:block px-3 pt-4 pb-1 text-[10px] font-bold tracking-wider uppercase text-emerald-400/80">Pengantaran</p>
+        <button id="tab-btn-order" onclick="switchTab('order')" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-100/90 hover:bg-emerald-900 whitespace-nowrap transition text-left">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-box-open w-5 text-center"></i> Order Masuk</span>
+          <span id="badge-order-aktif" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950">0</span>
+        </button>
+        <button id="tab-btn-riwayat" onclick="switchTab('riwayat')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-100/90 hover:bg-emerald-900 whitespace-nowrap transition text-left">
+          <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i> <span>Riwayat Selesai</span>
+        </button>
+      </nav>
+
+      <!-- Footer Sidebar -->
+      <div class="hidden lg:flex flex-col gap-2 p-4 border-t border-emerald-900/80">
+        <button onclick="handleLogout()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-900/80 hover:bg-rose-600 text-emerald-100 hover:text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-from-bracket"></i> Keluar Akun
+        </button>
+        <p class="text-[10px] text-emerald-400/70 text-center">#GawainBeh • Driver Portal</p>
+      </div>
+    </aside>
+
+    <!-- Area Konten Utama -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Topbar -->
+      <header class="bg-white border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sticky top-0 z-20">
+        <h2 id="topbar-title" class="text-lg font-extrabold text-slate-900">Dashboard Driver</h2>
+        <div class="flex items-center gap-2.5">
+          <select id="select-status-driver" onchange="updateStatusKerja(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-emerald-50 text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="Tersedia">🟢 Tersedia</option>
+            <option value="Bertugas">🟡 Bertugas</option>
+            <option value="Off">⚪ Off / Istirahat</option>
+          </select>
+          <button onclick="handleLogout()" class="lg:hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-600 text-slate-700 hover:text-white text-xs font-semibold transition" title="Keluar">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 min-w-0 px-4 sm:px-6 py-6 space-y-6">
+        <!-- Ringkasan Statistik -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-emerald-700 text-white rounded-2xl p-5 shadow-md flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Pesanan Aktif</p>
+              <p id="stat-order-aktif" class="text-3xl font-extrabold mt-1">0</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-white/15 text-white flex items-center justify-center text-lg">
+              <i class="fa-solid fa-box"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Order Selesai</p>
+              <p id="stat-order-selesai" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Ongkir Selesai</p>
+              <p id="stat-total-ongkir" class="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-wallet"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION: DASHBOARD -->
+        <section id="section-dashboard" class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Info Kendaraan & Area Standby</h3>
+              <p id="info-kendaraan" class="text-xs text-slate-500 mt-1">-</p>
+            </div>
+            <button onclick="switchTab('order')" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-route"></i> Lihat Order Masuk
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h4 class="font-bold text-slate-900 text-sm">Tugas Pengantaran Anda Saat Ini</h4>
+              <button onclick="refreshData()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800">
+                <i class="fa-solid fa-rotate mr-1"></i> Muat Ulang
+              </button>
+            </div>
+            <div id="dash-order-list" class="p-4 space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- SECTION: ORDER MASUK -->
+        <section id="section-order" class="hidden space-y-4">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs sm:text-sm text-emerald-900 flex items-start gap-3">
+            <i class="fa-solid fa-circle-info text-emerald-600 mt-0.5"></i>
+            <p>Pesanan yang ditampilkan adalah order yang ditugaskan Admin kepada Anda serta order <strong>Menunggu</strong> yang bisa Anda ambil langsung.</p>
+          </div>
+          <div id="list-order-masuk" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- SECTION: RIWAYAT SELESAI -->
+        <section id="section-riwayat" class="hidden">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                  <tr>
+                    <th class="px-5 py-3.5">Kode & Produk</th>
+                    <th class="px-5 py-3.5">Mitra / Pickup</th>
+                    <th class="px-5 py-3.5">Pembeli & Desa</th>
+                    <th class="px-5 py-3.5">Ongkir</th>
+                    <th class="px-5 py-3.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="table-riwayat-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- JavaScript Logika Driver Gawain -->
+  <script>
+    const PANEL_STORAGE_KEY = 'gawain_panel_data_v1';
+    const DRIVER_SESSION_KEY = 'gawain_driver_session_v1';
+
+    const defaultDrivers = [
+      { id: 'DRV-01', pin: '1234', nama: 'Rizky Pratama', wa: '081288990011', motor: 'Honda Beat', plat: 'B 6412 GWN', area: 'Mekar Baru', status: 'Tersedia' },
+      { id: 'DRV-02', pin: '1234', nama: 'Dedi Supriyadi', wa: '085711223344', motor: 'Yamaha Mio M3', plat: 'A 3920 KB', area: 'Waliwis', status: 'Bertugas' },
+      { id: 'DRV-03', pin: '1234', nama: 'Fajar Hidayat', wa: '089655443322', motor: 'Honda Vario 125', plat: 'B 4418 TGR', area: 'Klutuk', status: 'Tersedia' }
+    ];
+
+    const defaultOrders = [
+      { id: 'ORD-101', pembeli: 'Siti Aminah', produk: '2x Seblak Spesial Level 3', mitra: 'Warung Seblak Teh Rina', desa: 'Klutuk', total: 36000, ongkir: 5000, driverId: 'DRV-02', status: 'Diantar' },
+      { id: 'ORD-102', pembeli: 'Budi Santoso', produk: '3x Es Kopi Gula Aren', mitra: 'Es Kopi Susu Pesisir', desa: 'Mekar Baru', total: 45000, ongkir: 5000, driverId: '', status: 'Menunggu' },
+      { id: 'ORD-103', pembeli: 'Ustadz Ahmad', produk: 'Beras 5kg + Minyak 1L', mitra: 'Toko Sembako Berkah', desa: 'Kosambi Dalam', total: 88000, ongkir: 8000, driverId: 'DRV-01', status: 'Pickup' },
+      { id: 'ORD-104', pembeli: 'Neng Lilis', produk: '1x Seblak Ceker Komplit', mitra: 'Warung Seblak Teh Rina', desa: 'Cijeruk', total: 22000, ongkir: 7000, driverId: 'DRV-03', status: 'Selesai' }
+    ];
+
+    let activeDriver = null;
+    let panelState = null;
+
+    function loadPanelState() {
+      try {
+        const raw = localStorage.getItem(PANEL_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        drivers: structuredClone(defaultDrivers),
+        mitras: [],
+        pesanan: structuredClone(defaultOrders),
+        iklan: []
+      };
+    }
+
+    function savePanelState() {
+      try {
+        localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(panelState));
+      } catch (e) {}
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const bg = type === 'success' ? 'bg-emerald-700' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+      const el = document.createElement('div');
+      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
+      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-x-4');
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      panelState = loadPanelState();
+      const inputId = document.getElementById('login-id').value.trim().toUpperCase();
+      const inputPin = document.getElementById('login-pin').value.trim();
+
+      const fromPanel = (panelState.drivers || []).find(d => d.id.toUpperCase() === inputId);
+      const fromDemo = defaultDrivers.find(d => d.id === inputId);
+      const candidate = fromPanel || fromDemo;
+
+      const validPin = candidate ? (candidate.pin || '1234') : '';
+      if (!candidate || inputPin !== validPin) {
+        showToast('ID Driver Gawain atau PIN salah.', 'error');
+        return;
+      }
+
+      activeDriver = candidate;
+      localStorage.setItem(DRIVER_SESSION_KEY, JSON.stringify(activeDriver));
+      showAppScreen();
+      showToast(`Selamat bertugas, ${activeDriver.nama}!`);
+    }
+
+    function handleLogout() {
+      activeDriver = null;
+      localStorage.removeItem(DRIVER_SESSION_KEY);
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('form-login').reset();
+      showToast('Anda telah keluar dari Driver Gawain.', 'info');
+    }
+
+    function showAppScreen() {
+      panelState = loadPanelState();
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+
+      document.getElementById('driver-nama-header').textContent = activeDriver.nama;
+      document.getElementById('driver-meta-header').textContent = `${activeDriver.id} • ${activeDriver.area}`;
+      document.getElementById('info-kendaraan').textContent = `${activeDriver.motor} (${activeDriver.plat}) • Area Standby: Desa ${activeDriver.area}`;
+      document.getElementById('select-status-driver').value = activeDriver.status || 'Tersedia';
+
+      renderAll();
+      switchTab('dashboard');
+    }
+
+    function switchTab(tab) {
+      const tabs = ['dashboard', 'order', 'riwayat'];
+      const titles = {
+        dashboard: 'Dashboard Driver',
+        order: 'Order Masuk',
+        riwayat: 'Riwayat Pengantaran'
+      };
+      document.getElementById('topbar-title').textContent = titles[tab] || 'Dashboard Driver';
+
+      tabs.forEach(t => {
+        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (btn) {
+          btn.className = t === tab
+            ? 'flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white text-emerald-950 shadow-sm whitespace-nowrap transition text-left'
+            : 'flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-100/90 hover:bg-emerald-900 whitespace-nowrap transition text-left';
+        }
+      });
+    }
+
+    function refreshData() {
+      panelState = loadPanelState();
+      renderAll();
+      showToast('Data pesanan diperbarui.', 'info');
+    }
+
+    function updateStatusKerja(status) {
+      activeDriver.status = status;
+      localStorage.setItem(DRIVER_SESSION_KEY, JSON.stringify(activeDriver));
+      const idx = (panelState.drivers || []).findIndex(d => d.id === activeDriver.id);
+      if (idx !== -1) {
+        panelState.drivers[idx].status = status;
+        savePanelState();
+      }
+      showToast(`Status kerja diubah menjadi ${status}.`);
+    }
+
+    function ambilOrder(orderId) {
+      const p = (panelState.pesanan || []).find(x => x.id === orderId);
+      if (!p) return;
+      p.driverId = activeDriver.id;
+      p.status = 'Pickup';
+      savePanelState();
+      renderAll();
+      showToast(`Pesanan ${orderId} berhasil Anda ambil!`);
+    }
+
+    function updateStatusOrder(orderId, nextStatus) {
+      const p = (panelState.pesanan || []).find(x => x.id === orderId);
+      if (!p) return;
+      p.status = nextStatus;
+      savePanelState();
+      renderAll();
+      showToast(`Status ${orderId} diubah ke ${nextStatus}.`);
+    }
+
+    function statusBadge(status) {
+      const map = {
+        'Menunggu': 'bg-amber-100 text-amber-700',
+        'Pickup': 'bg-blue-100 text-blue-700',
+        'Diantar': 'bg-indigo-100 text-indigo-700',
+        'Selesai': 'bg-emerald-100 text-emerald-700'
+      };
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${map[status] || 'bg-slate-100 text-slate-700'}">${status}</span>`;
+    }
+
+    function renderOrderCard(p) {
+      const isMine = p.driverId === activeDriver.id;
+      let actionBtn = '';
+      if (!p.driverId || p.status === 'Menunggu') {
+        actionBtn = `<button onclick="ambilOrder('${p.id}')" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+          <i class="fa-solid fa-hand-holding-box mr-1"></i> Ambil Pesanan Ini
+        </button>`;
+      } else if (isMine && p.status === 'Pickup') {
+        actionBtn = `<button onclick="updateStatusOrder('${p.id}', 'Diantar')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+          <i class="fa-solid fa-motorcycle mr-1"></i> Mulai Antar ke Pembeli
+        </button>`;
+      } else if (isMine && p.status === 'Diantar') {
+        actionBtn = `<button onclick="updateStatusOrder('${p.id}', 'Selesai')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+          <i class="fa-solid fa-circle-check mr-1"></i> Tandai Selesai Diantar
+        </button>`;
+      }
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-extrabold text-slate-900 text-base">${p.id}</p>
+                <p class="text-xs text-slate-500">${p.produk}</p>
+              </div>
+              ${statusBadge(p.status)}
+            </div>
+            <div class="text-xs space-y-1.5 pt-2 border-t border-slate-100 text-slate-600">
+              <p><i class="fa-solid fa-store w-4 text-emerald-600"></i> <strong>Pickup:</strong> ${p.mitra}</p>
+              <p><i class="fa-solid fa-location-dot w-4 text-rose-500"></i> <strong>Antar:</strong> ${p.pembeli} • Desa ${p.desa}</p>
+              <p><i class="fa-solid fa-money-bill-wave w-4 text-amber-600"></i> <strong>Total:</strong> ${formatRupiah(p.total)} <span class="text-emerald-700 font-bold">(Ongkir ${formatRupiah(p.ongkir)})</span></p>
+            </div>
+          </div>
+          ${actionBtn}
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const orders = panelState.pesanan || [];
+      const myActive = orders.filter(p => (p.driverId === activeDriver.id && p.status !== 'Selesai') || p.status === 'Menunggu');
+      const myDone = orders.filter(p => p.driverId === activeDriver.id && p.status === 'Selesai');
+      const totalOngkir = myDone.reduce((sum, p) => sum + Number(p.ongkir || 0), 0);
+
+      document.getElementById('stat-order-aktif').textContent = myActive.length;
+      document.getElementById('badge-order-aktif').textContent = myActive.length;
+      document.getElementById('stat-order-selesai').textContent = myDone.length;
+      document.getElementById('stat-total-ongkir').textContent = formatRupiah(totalOngkir);
+
+      const dashList = document.getElementById('dash-order-list');
+      const orderGrid = document.getElementById('list-order-masuk');
+      if (myActive.length === 0) {
+        const empty = `<div class="text-center py-8 text-sm text-slate-400">Belum ada pesanan masuk saat ini.</div>`;
+        dashList.innerHTML = empty;
+        orderGrid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">Belum ada pesanan masuk saat ini.</div>`;
+      } else {
+        dashList.innerHTML = myActive.slice(0, 3).map(renderOrderCard).join('');
+        orderGrid.innerHTML = myActive.map(renderOrderCard).join('');
+      }
+
+      const tbody = document.getElementById('table-riwayat-body');
+      if (myDone.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400 text-sm">Belum ada riwayat pengantaran selesai.</td></tr>`;
+      } else {
+        tbody.innerHTML = myDone.map(p => `
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-5 py-3.5">
+              <p class="font-bold text-slate-900">${p.id}</p>
+              <p class="text-xs text-slate-500">${p.produk}</p>
+            </td>
+            <td class="px-5 py-3.5 text-slate-600">${p.mitra}</td>
+            <td class="px-5 py-3.5 text-slate-600">${p.pembeli} • Desa ${p.desa}</td>
+            <td class="px-5 py-3.5 font-bold text-emerald-700">${formatRupiah(p.ongkir)}</td>
+            <td class="px-5 py-3.5">${statusBadge(p.status)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    window.onload = function () {
+      try {
+        const saved = localStorage.getItem(DRIVER_SESSION_KEY);
+        if (saved) {
+          activeDriver = JSON.parse(saved);
+          showAppScreen();
+        }
+      } catch (e) {}
+    };
+  </script>
+</body>
+</html>
