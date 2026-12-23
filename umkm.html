@@ -1,1 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UMKM Gawain — Marketplace Lokal Mekar Baru #GawainBeh</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
 
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ================= HEADER MARKETPLACE (Gaya Shopee - Hijau Gawain) ================= -->
+  <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-600 text-white sticky top-0 z-30 shadow-md">
+    <!-- Top Mini Bar -->
+    <div class="hidden sm:flex max-w-7xl mx-auto px-4 sm:px-6 py-1.5 text-[11px] text-emerald-100 items-center justify-between border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <span><i class="fa-solid fa-location-dot mr-1"></i> Kecamatan Mekar Baru, Kab. Tangerang</span>
+        <span class="opacity-50">|</span>
+        <span>#GawainBeh • Belanja Lokal, Antar Cepat</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="https://wa.me/6285111311421?text=Halo%20Admin%20Gawain%2C%20saya%20butuh%20bantuan%20belanja%20di%20UMKM%20Gawain." target="_blank" rel="noopener noreferrer" class="hover:text-white transition">
+          <i class="fa-brands fa-whatsapp mr-1"></i> Bantuan Admin
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Search Bar Row -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3 sm:gap-5">
+      <!-- Brand -->
+      <a href="#top" onclick="resetFilter()" class="flex items-center gap-2.5 flex-shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-white text-emerald-800 font-extrabold text-xl flex items-center justify-center shadow">
+          G
+        </div>
+        <div class="hidden md:block leading-tight">
+          <p class="font-extrabold text-lg tracking-tight">UMKM Gawain</p>
+          <p class="text-[10px] text-emerald-100 font-medium">#GawainBeh</p>
+        </div>
+      </a>
+
+      <!-- Search Input -->
+      <div class="flex-1 relative">
+        <input
+          id="search-input"
+          type="text"
+          oninput="renderMarketplace()"
+          placeholder="Cari seblak, kopi, sembako, atau nama warung di Mekar Baru..."
+          class="w-full pl-4 pr-12 py-2.5 rounded-xl bg-white text-slate-800 text-xs sm:text-sm placeholder-slate-400 shadow-inner focus:outline-none focus:ring-2 focus:ring-amber-400"
+        >
+        <button onclick="renderMarketplace()" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs transition" aria-label="Cari">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+      </div>
+
+      <!-- Tombol Keranjang -->
+      <button onclick="openCartModal()" class="relative p-2.5 rounded-xl bg-white/15 hover:bg-white/25 transition flex items-center gap-2 flex-shrink-0" aria-label="Keranjang">
+        <i class="fa-solid fa-cart-shopping text-lg"></i>
+        <span id="cart-badge" class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-extrabold flex items-center justify-center shadow">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= KONTEN UTAMA ================= -->
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
+
+    <!-- Filter Kategori Ringkas -->
+    <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/80 shadow-sm flex items-center gap-2 overflow-x-auto">
+      <button data-kat="Semua" onclick="setKategori('Semua')" class="kat-btn px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white whitespace-nowrap transition">Semua Produk</button>
+      <button data-kat="Kuliner" onclick="setKategori('Kuliner')" class="kat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 whitespace-nowrap transition">Kuliner</button>
+      <button data-kat="Minuman & Kopi" onclick="setKategori('Minuman & Kopi')" class="kat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 whitespace-nowrap transition">Minuman & Kopi</button>
+      <button data-kat="Sembako" onclick="setKategori('Sembako')" class="kat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 whitespace-nowrap transition">Sembako</button>
+      <button data-kat="Jajanan Pasar" onclick="setKategori('Jajanan Pasar')" class="kat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 whitespace-nowrap transition">Jajanan Pasar</button>
+    </div>
+
+    <!-- RAK 1: PRODUK IKLAN / REKOMENDASI TERATAS (Dari Iklan di-ACC Admin Panel) -->
+    <section id="section-iklan-top" class="bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-amber-400 text-emerald-950 text-[10px] font-extrabold uppercase tracking-wider">Teratas</span>
+          <h2 class="font-extrabold text-emerald-950 text-sm sm:text-base">Produk Pilihan & Iklan Mitra</h2>
+        </div>
+        <span class="text-[11px] font-semibold text-emerald-700 hidden sm:inline">Diutamakan oleh Admin Panel Gawain</span>
+      </div>
+      <div id="grid-iklan-top" class="p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+    </section>
+
+    <!-- RAK 2: SEMUA PRODUK UMKM MITRA GAWAIN -->
+    <section class="space-y-3">
+      <div class="bg-white rounded-xl border-b-2 border-emerald-700 px-5 py-3 shadow-sm flex items-center justify-between">
+        <h2 class="font-extrabold text-emerald-800 text-sm sm:text-base uppercase tracking-wide">Rekomendasi UMKM Mekar Baru</h2>
+        <span id="produk-count-label" class="text-xs font-semibold text-slate-500">0 Produk</span>
+      </div>
+      <div id="grid-semua-produk" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-emerald-950 text-emerald-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-lg bg-emerald-500 text-emerald-950 font-extrabold flex items-center justify-center">G</span>
+        <span class="font-bold text-white">UMKM Gawain</span>
+        <span class="text-emerald-400">#GawainBeh</span>
+      </div>
+      <p class="text-emerald-300/80 text-center sm:text-right">Marketplace Lokal Resmi Mitra Gawain • Kecamatan Mekar Baru, Kab. Tangerang</p>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL DETAIL PRODUK (Gaya Shopee Reference 2) ================= -->
+  <div id="modal-detail" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-3 sm:p-5 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Top Bar Modal -->
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Detail Produk</p>
+        <button onclick="closeModal('modal-detail')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Isi Modal -->
+      <div class="overflow-y-auto p-5 sm:p-6 space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Kiri: Galeri Foto -->
+          <div class="space-y-3">
+            <div class="aspect-square rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden relative">
+              <img id="detail-main-img" src="" alt="Foto Produk" class="w-full h-full object-cover">
+              <span id="detail-badge-iklan" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-amber-400 text-emerald-950 text-[11px] font-extrabold shadow">
+                <i class="fa-solid fa-bullhorn mr-1"></i> IKLAN TERATAS
+              </span>
+            </div>
+            <div id="detail-thumbs" class="grid grid-cols-4 gap-2"></div>
+          </div>
+
+          <!-- Kanan: Info Produk, Variasi, Kuantitas, Tombol -->
+          <div class="flex flex-col justify-between gap-5">
+            <div class="space-y-4">
+              <div>
+                <h3 id="detail-nama" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">-</h3>
+                <p id="detail-harga" class="text-2xl font-extrabold text-emerald-700 mt-2 bg-emerald-50 px-3.5 py-2.5 rounded-xl">Rp 0</p>
+              </div>
+
+              <!-- Info Pengiriman -->
+              <div class="text-xs text-slate-600 space-y-1.5 border-y border-slate-100 py-3">
+                <p><i class="fa-solid fa-motorcycle w-5 text-emerald-600"></i> Diantar oleh <strong>Driver Gawain</strong> se-Kecamatan Mekar Baru</p>
+                <p><i class="fa-solid fa-box w-5 text-emerald-600"></i> Stok Tersedia: <strong id="detail-stok">0</strong></p>
+              </div>
+
+              <!-- Pilihan Variasi -->
+              <div id="detail-variasi-wrap" class="space-y-3"></div>
+
+              <!-- Kuantitas -->
+              <div class="flex items-center gap-4">
+                <span class="text-xs font-semibold text-slate-500">Kuantitas</span>
+                <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden">
+                  <button type="button" onclick="ubahQty(-1)" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold">-</button>
+                  <input id="detail-qty" type="number" min="1" value="1" readonly class="w-12 text-center text-sm font-bold text-slate-900 focus:outline-none">
+                  <button type="button" onclick="ubahQty(1)" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold">+</button>
+                </div>
+              </div>
+
+              <!-- Deskripsi -->
+              <div>
+                <p class="text-xs font-bold text-slate-700 mb-1">Deskripsi Produk</p>
+                <p id="detail-deskripsi" class="text-xs text-slate-600 leading-relaxed">-</p>
+              </div>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+              <button onclick="tambahKeKeranjang()" class="flex-1 py-3 rounded-xl border-2 border-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-cart-plus"></i> Masukkan Keranjang
+              </button>
+              <button onclick="beliSekarang()" class="flex-1 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2">
+                Beli Sekarang
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bar Profil Toko -->
+        <div class="border-t border-slate-200 pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="detail-toko-logo" class="w-12 h-12 rounded-full bg-emerald-950 text-white font-extrabold flex items-center justify-center overflow-hidden border border-slate-200 flex-shrink-0">
+              G
+            </div>
+            <div>
+              <p id="detail-toko-nama" class="font-bold text-slate-900 text-sm">Nama Toko</p>
+              <p id="detail-toko-desa" class="text-xs text-slate-500">Desa Mekar Baru • Mitra Resmi Gawain</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+            <i class="fa-solid fa-shield-halved"></i> Mitra Terverifikasi
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL KERANJANG & CHECKOUT ================= -->
+  <div id="modal-cart" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-extrabold text-slate-900 text-base"><i class="fa-solid fa-cart-shopping text-emerald-700 mr-1.5"></i> Keranjang Belanja</h3>
+        <button onclick="closeModal('modal-cart')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="overflow-y-auto p-5 space-y-4 flex-1">
+        <div id="cart-items-list" class="space-y-3"></div>
+
+        <!-- Form Checkout -->
+        <form id="form-checkout" onsubmit="handleCheckout(event)" class="pt-4 border-t border-slate-200 space-y-3">
+          <p class="font-bold text-sm text-slate-900">Data Pengiriman (Driver Gawain)</p>
+          <input required id="co-nama" type="text" placeholder="Nama Lengkap Pembeli" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <input required id="co-wa" type="tel" placeholder="No. WhatsApp Aktif (08...)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <select id="co-desa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option>Mekar Baru</option>
+            <option>Waliwis</option>
+            <option>Klutuk</option>
+            <option>Jenggot</option>
+            <option>Kosambi Dalam</option>
+            <option>Cijeruk</option>
+            <option>Gandaria</option>
+            <option>Kedaung</option>
+          </select>
+
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs space-y-1">
+            <div class="flex justify-between text-slate-600"><span>Subtotal Produk</span><span id="co-subtotal" class="font-bold text-slate-900">Rp 0</span></div>
+            <div class="flex justify-between text-slate-600"><span>Ongkir Kurir Gawain</span><span class="font-bold text-emerald-700">Rp 5.000</span></div>
+            <div class="flex justify-between text-sm font-extrabold text-emerald-950 pt-1.5 border-t border-emerald-200"><span>Total Bayar</span><span id="co-total">Rp 5.000</span></div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-md transition">
+            Pesan Sekarang (Masuk ke Panel & Driver)
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Logika UMKM Gawain -->
+  <script>
+    const PANEL_STORAGE_KEY = 'gawain_panel_data_v1';
+    const MITRA_STORAGE_KEY = 'gawain_mitra_products_v1';
+    const PROFIL_STORAGE_KEY = 'gawain_mitra_profiles_v1';
+    const CART_STORAGE_KEY = 'gawain_umkm_cart_v1';
+    const ONGKIR_FLAT = 5000;
+
+    const defaultMitraMap = {
+      'MTR-01': { nama: 'Warung Seblak Teh Rina', kategori: 'Kuliner', desa: 'Mekar Baru' },
+      'MTR-02': { nama: 'Es Kopi Susu Pesisir', kategori: 'Minuman & Kopi', desa: 'Waliwis' },
+      'MTR-03': { nama: 'Toko Sembako Berkah', kategori: 'Sembako', desa: 'Jenggot' }
+    };
+
+    const defaultProducts = [
+      {
+        id: 'PRD-01',
+        mitraId: 'MTR-01',
+        nama: 'Seblak Spesial Komplit',
+        harga: 18000,
+        stok: 25,
+        deskripsi: 'Isian kerupuk, makaroni, bakso, sosis, dan ceker pedas gurih.',
+        gambar: 'https://placehold.co/600x600/fef3c7/92400e?text=Seblak+Spesial',
+        gambarList: ['https://placehold.co/600x600/fef3c7/92400e?text=Seblak+Spesial'],
+        variasi: [{ nama: 'Level Pedas', opsi: ['Level 1', 'Level 2', 'Level 3', 'Level 5'] }],
+        aktif: true
+      },
+      {
+        id: 'PRD-02',
+        mitraId: 'MTR-01',
+        nama: 'Seblak Tulang Pedas',
+        harga: 15000,
+        stok: 15,
+        deskripsi: 'Tulang empuk bumbu kencur khas Mekar Baru.',
+        gambar: 'https://placehold.co/600x600/fee2e2/991b1b?text=Seblak+Tulang',
+        gambarList: ['https://placehold.co/600x600/fee2e2/991b1b?text=Seblak+Tulang'],
+        variasi: [{ nama: 'Level Pedas', opsi: ['Sedang', 'Pedas', 'Extra Pedas'] }],
+        aktif: true
+      },
+      {
+        id: 'PRD-03',
+        mitraId: 'MTR-02',
+        nama: 'Es Kopi Gula Aren',
+        harga: 15000,
+        stok: 40,
+        deskripsi: 'Espresso robusta dengan susu segar dan gula aren asli.',
+        gambar: 'https://placehold.co/600x600/e0f2fe/075985?text=Es+Kopi+Aren',
+        gambarList: ['https://placehold.co/600x600/e0f2fe/075985?text=Es+Kopi+Aren'],
+        variasi: [{ nama: 'Ukuran', opsi: ['Regular', 'Large'] }],
+        aktif: true
+      },
+      {
+        id: 'PRD-04',
+        mitraId: 'MTR-03',
+        nama: 'Promo Beras Pulen 5kg',
+        harga: 72000,
+        stok: 18,
+        deskripsi: 'Beras pulen wangi kualitas bagus langsung dari gudang.',
+        gambar: 'https://placehold.co/600x600/ecfdf5/065f46?text=Beras+Pulen+5kg',
+        gambarList: ['https://placehold.co/600x600/ecfdf5/065f46?text=Beras+Pulen+5kg'],
+        variasi: [],
+        aktif: true
+      }
+    ];
+
+    let activeKategori = 'Semua';
+    let selectedProduct = null;
+    let selectedVariasi = {};
+    let cart = loadCart();
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const bg = type === 'success' ? 'bg-emerald-700' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+      const el = document.createElement('div');
+      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
+      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-x-4');
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function loadProducts() {
+      try {
+        const raw = localStorage.getItem(MITRA_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return structuredClone(defaultProducts);
+    }
+
+    function loadProfiles() {
+      try {
+        return JSON.parse(localStorage.getItem(PROFIL_STORAGE_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function loadPanelData() {
+      try {
+        const raw = localStorage.getItem(PANEL_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { drivers: [], mitras: [], pesanan: [], iklan: [{ produk: 'Promo Beras Pulen 5kg', status: 'ACC' }] };
+    }
+
+    function loadCart() {
+      try {
+        return JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCart() {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      updateCartBadge();
+    }
+
+    function updateCartBadge() {
+      const totalQty = cart.reduce((s, item) => s + item.qty, 0);
+      document.getElementById('cart-badge').textContent = totalQty;
+    }
+
+    function getMitraInfo(mitraId) {
+      const profiles = loadProfiles();
+      const panel = loadPanelData();
+      const fromPanel = (panel.mitras || []).find(m => m.id === mitraId);
+      const base = fromPanel || defaultMitraMap[mitraId] || { nama: 'Mitra Gawain', kategori: 'Kuliner', desa: 'Mekar Baru' };
+      const custom = profiles[mitraId] || {};
+      return {
+        nama: custom.nama || base.nama,
+        logo: custom.logo || '',
+        desa: base.desa || 'Mekar Baru',
+        kategori: base.kategori || 'Kuliner'
+      };
+    }
+
+    function getApprovedAdNames() {
+      const panel = loadPanelData();
+      const names = (panel.iklan || [])
+        .filter(i => i.status === 'ACC')
+        .map(i => (i.produk || '').toLowerCase().trim());
+      return new Set(names);
+    }
+
+    function getFallbackImage(nama) {
+      return `https://placehold.co/600x600/ecfdf5/065f46?text=${encodeURIComponent((nama || 'Produk').slice(0, 20))}`;
+    }
+
+    function setKategori(kat) {
+      activeKategori = kat;
+      document.querySelectorAll('.kat-btn').forEach(btn => {
+        const active = btn.dataset.kat === kat;
+        btn.className = active
+          ? 'kat-btn px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white whitespace-nowrap transition'
+          : 'kat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 whitespace-nowrap transition';
+      });
+      renderMarketplace();
+    }
+
+    function resetFilter() {
+      document.getElementById('search-input').value = '';
+      setKategori('Semua');
+    }
+
+    function buildProductCard(p, isBoosted) {
+      const mitra = getMitraInfo(p.mitraId);
+      const img = (Array.isArray(p.gambarList) && p.gambarList[0]) || p.gambar || getFallbackImage(p.nama);
+      return `
+        <div onclick="openDetail('${p.id}')" class="bg-white rounded-xl border ${isBoosted ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200/80'} hover:shadow-lg hover:-translate-y-0.5 transition cursor-pointer overflow-hidden flex flex-col justify-between group">
+          <div>
+            <div class="relative aspect-square bg-slate-100 overflow-hidden">
+              <img src="${img}" alt="${p.nama}" onerror="this.onerror=null;this.src='${getFallbackImage(p.nama)}';" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+              ${isBoosted ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-amber-400 text-emerald-950 text-[10px] font-extrabold shadow">IKLAN</span>` : ''}
+            </div>
+            <div class="p-3 space-y-1.5">
+              <h3 class="text-xs sm:text-sm font-semibold text-slate-800 line-clamp-2 min-h-[2.4rem]">${p.nama}</h3>
+              <p class="text-sm sm:text-base font-extrabold text-emerald-700">${formatRupiah(p.harga)}</p>
+            </div>
+          </div>
+          <div class="px-3 pb-3 pt-1 flex items-center justify-between text-[10px] text-slate-500">
+            <span class="truncate max-w-[70%]"><i class="fa-solid fa-location-dot text-emerald-600 mr-0.5"></i> ${mitra.desa}</span>
+            <span>Stok ${p.stok}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMarketplace() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+      const approvedAds = getApprovedAdNames();
+      const allProducts = loadProducts().filter(p => p.aktif && p.stok > 0);
+
+      const enriched = allProducts.map(p => ({
+        ...p,
+        mitraInfo: getMitraInfo(p.mitraId),
+        isBoosted: approvedAds.has((p.nama || '').toLowerCase().trim())
+      }));
+
+      const filtered = enriched.filter(p => {
+        const matchQ = !q || p.nama.toLowerCase().includes(q) || p.mitraInfo.nama.toLowerCase().includes(q) || p.mitraInfo.desa.toLowerCase().includes(q);
+        const matchKat = activeKategori === 'Semua' || p.mitraInfo.kategori === activeKategori;
+        return matchQ && matchKat;
+      });
+
+      // Urutkan iklan ACC selalu di atas
+      filtered.sort((a, b) => Number(b.isBoosted) - Number(a.isBoosted));
+
+      const boostedList = filtered.filter(p => p.isBoosted);
+      const secIklan = document.getElementById('section-iklan-top');
+      if (boostedList.length > 0) {
+        secIklan.classList.remove('hidden');
+        document.getElementById('grid-iklan-top').innerHTML = boostedList.map(p => buildProductCard(p, true)).join('');
+      } else {
+        secIklan.classList.add('hidden');
+      }
+
+      document.getElementById('produk-count-label').textContent = `${filtered.length} Produk`;
+      const gridAll = document.getElementById('grid-semua-produk');
+      if (filtered.length === 0) {
+        gridAll.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 text-center text-slate-400 text-sm border border-slate-200">Produk yang dicari belum tersedia.</div>`;
+      } else {
+        gridAll.innerHTML = filtered.map(p => buildProductCard(p, p.isBoosted)).join('');
+      }
+    }
+
+    function openDetail(produkId) {
+      const approvedAds = getApprovedAdNames();
+      const found = loadProducts().find(p => p.id === produkId);
+      if (!found) return;
+
+      selectedProduct = found;
+      selectedVariasi = {};
+      const mitra = getMitraInfo(found.mitraId);
+      const imgs = Array.isArray(found.gambarList) && found.gambarList.length ? found.gambarList : [found.gambar || getFallbackImage(found.nama)];
+      const isBoosted = approvedAds.has((found.nama || '').toLowerCase().trim());
+
+      document.getElementById('detail-main-img').src = imgs[0];
+      document.getElementById('detail-badge-iklan').classList.toggle('hidden', !isBoosted);
+      document.getElementById('detail-thumbs').innerHTML = imgs.map((src, i) => `
+        <button type="button" onclick="document.getElementById('detail-main-img').src='${src}'" class="aspect-square rounded-lg overflow-hidden border-2 ${i === 0 ? 'border-emerald-600' : 'border-slate-200'} hover:border-emerald-500">
+          <img src="${src}" alt="Thumb ${i + 1}" class="w-full h-full object-cover">
+        </button>
+      `).join('');
+
+      document.getElementById('detail-nama').textContent = found.nama;
+      document.getElementById('detail-harga').textContent = formatRupiah(found.harga);
+      document.getElementById('detail-stok').textContent = found.stok;
+      document.getElementById('detail-qty').value = 1;
+      document.getElementById('detail-deskripsi').textContent = found.deskripsi || 'Produk berkualitas dari Mitra Gawain Mekar Baru.';
+
+      // Profil Toko
+      document.getElementById('detail-toko-nama').textContent = mitra.nama;
+      document.getElementById('detail-toko-desa').textContent = `Desa ${mitra.desa} • ${mitra.kategori}`;
+      document.getElementById('detail-toko-logo').innerHTML = mitra.logo
+        ? `<img src="${mitra.logo}" alt="${mitra.nama}" class="w-full h-full object-cover">`
+        : 'G';
+
+      // Variasi
+      const vWrap = document.getElementById('detail-variasi-wrap');
+      const vList = Array.isArray(found.variasi) ? found.variasi : [];
+      if (vList.length === 0) {
+        vWrap.innerHTML = '';
+      } else {
+        vWrap.innerHTML = vList.map((v, vIdx) => {
+          selectedVariasi[v.nama] = v.opsi[0];
+          return `
+            <div>
+              <p class="text-xs font-semibold text-slate-500 mb-1.5">${v.nama}</p>
+              <div class="flex flex-wrap gap-2">
+                ${v.opsi.map((o, oIdx) => `
+                  <button type="button" onclick="pilihVariasi(this, '${v.nama}', '${o}')" class="var-btn-${vIdx} px-3 py-1.5 rounded-lg border text-xs font-semibold transition ${oIdx === 0 ? 'border-emerald-700 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-400'}">${o}</button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      openModal('modal-detail');
+    }
+
+    function pilihVariasi(btn, groupName, value) {
+      selectedVariasi[groupName] = value;
+      btn.parentElement.querySelectorAll('button').forEach(b => {
+        b.className = 'px-3 py-1.5 rounded-lg border text-xs font-semibold transition border-slate-200 bg-white text-slate-600 hover:border-emerald-400';
+      });
+      btn.className = 'px-3 py-1.5 rounded-lg border text-xs font-semibold transition border-emerald-700 bg-emerald-50 text-emerald-800';
+    }
+
+    function ubahQty(delta) {
+      const input = document.getElementById('detail-qty');
+      const max = selectedProduct ? selectedProduct.stok : 99;
+      let val = Number(input.value) + delta;
+      if (val < 1) val = 1;
+      if (val > max) val = max;
+      input.value = val;
+    }
+
+    function tambahKeKeranjang(showNotice = true) {
+      if (!selectedProduct) return;
+      const qty = Number(document.getElementById('detail-qty').value) || 1;
+      const mitra = getMitraInfo(selectedProduct.mitraId);
+      const varStr = Object.entries(selectedVariasi).map(([k, v]) => `${k}: ${v}`).join(', ');
+      const img = (Array.isArray(selectedProduct.gambarList) && selectedProduct.gambarList[0]) || selectedProduct.gambar || getFallbackImage(selectedProduct.nama);
+
+      cart.push({
+        produkId: selectedProduct.id,
+        nama: selectedProduct.nama,
+        harga: selectedProduct.harga,
+        qty,
+        variasi: varStr,
+        mitraNama: mitra.nama,
+        gambar: img
+      });
+      saveCart();
+      if (showNotice) showToast(`${selectedProduct.nama} masuk ke keranjang!`);
+    }
+
+    function beliSekarang() {
+      tambahKeKeranjang(false);
+      closeModal('modal-detail');
+      openCartModal();
+    }
+
+    function openCartModal() {
+      renderCart();
+      openModal('modal-cart');
+    }
+
+    function hapusItemCart(idx) {
+      cart.splice(idx, 1);
+      saveCart();
+      renderCart();
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cart-items-list');
+      const subtotal = cart.reduce((s, item) => s + item.harga * item.qty, 0);
+      document.getElementById('co-subtotal').textContent = formatRupiah(subtotal);
+      document.getElementById('co-total').textContent = formatRupiah(subtotal + (cart.length ? ONGKIR_FLAT : 0));
+
+      if (cart.length === 0) {
+        list.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">Keranjang belanja masih kosong.</div>`;
+        return;
+      }
+      list.innerHTML = cart.map((item, idx) => `
+        <div class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+          <img src="${item.gambar}" alt="${item.nama}" class="w-14 h-14 rounded-lg object-cover border border-slate-200 flex-shrink-0">
+          <div class="flex-1 min-w-0">
+            <p class="font-bold text-slate-900 text-xs sm:text-sm truncate">${item.nama}</p>
+            ${item.variasi ? `<p class="text-[11px] text-slate-500 truncate">${item.variasi}</p>` : ''}
+            <p class="text-xs font-bold text-emerald-700 mt-0.5">${item.qty}x ${formatRupiah(item.harga)}</p>
+          </div>
+          <button type="button" onclick="hapusItemCart(${idx})" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg text-xs" title="Hapus">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function handleCheckout(e) {
+      e.preventDefault();
+      if (cart.length === 0) {
+        showToast('Keranjang masih kosong!', 'error');
+        return;
+      }
+
+      const nama = document.getElementById('co-nama').value.trim();
+      const desa = document.getElementById('co-desa').value;
+      const subtotal = cart.reduce((s, item) => s + item.harga * item.qty, 0);
+      const ringkasanProduk = cart.map(i => `${i.qty}x ${i.nama}`).join(', ');
+      const mitraUtama = cart[0].mitraNama;
+
+      const newOrder = {
+        id: 'ORD-' + String(Date.now()).slice(-3),
+        pembeli: nama,
+        produk: ringkasanProduk,
+        mitra: mitraUtama,
+        desa,
+        total: subtotal,
+        ongkir: ONGKIR_FLAT,
+        driverId: '',
+        status: 'Menunggu'
+      };
+
+      // Simpan langsung ke database Panel Gawain agar muncul di Panel & Driver
+      try {
+        const panel = loadPanelData();
+        panel.pesanan = Array.isArray(panel.pesanan) ? [newOrder, ...panel.pesanan] : [newOrder];
+        localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(panel));
+      } catch (err) {}
+
+      cart = [];
+      saveCart();
+      document.getElementById('form-checkout').reset();
+      closeModal('modal-cart');
+      showToast(`Order ${newOrder.id} berhasil dibuat & diteruskan ke Driver Gawain!`);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    window.onload = function () {
+      updateCartBadge();
+      renderMarketplace();
+    };
+  </script>
+</body>
+</html>
