@@ -1,1 +1,863 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Gawain — Admin #GawainBeh</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    /* Scrollbar halus */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
 
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Layout Utama -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Sidebar Mobile Header -->
+    <header class="lg:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow">G</div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">Panel Gawain</h1>
+          <p class="text-[11px] text-emerald-400 font-medium">#GawainBeh • Mekar Baru</p>
+        </div>
+      </div>
+      <button id="btn-mobile-menu" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition" aria-label="Buka Menu">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+    </header>
+
+    <!-- Backdrop Sidebar Mobile -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/60 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl lg:shadow-none">
+      <!-- Brand -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center font-extrabold text-slate-950 text-xl shadow-lg shadow-emerald-500/20">G</div>
+          <div>
+            <h1 class="font-bold text-white text-lg leading-tight">Panel Gawain</h1>
+            <p class="text-xs text-emerald-400 font-medium">#GawainBeh • Admin</p>
+          </div>
+        </div>
+        <button class="lg:hidden text-slate-400 hover:text-white p-1" onclick="toggleSidebar(false)" aria-label="Tutup Menu">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Navigasi -->
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+          <span>Dashboard</span>
+        </button>
+        <button data-tab="pesanan" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-receipt w-5 text-center"></i> Pesanan</span>
+          <span id="badge-pesanan" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">0</span>
+        </button>
+        <button data-tab="driver" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-motorcycle w-5 text-center"></i>
+          <span>Daftar Driver</span>
+        </button>
+        <button data-tab="mitra" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-store w-5 text-center"></i>
+          <span>Mitra & UMKM</span>
+        </button>
+        <button data-tab="iklan" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-bullhorn w-5 text-center"></i> Iklan Produk</span>
+          <span id="badge-iklan" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">0</span>
+        </button>
+      </nav>
+
+      <!-- Footer Sidebar -->
+      <div class="p-4 border-t border-slate-800 space-y-2">
+        <div class="rounded-xl bg-slate-800/80 p-3 text-xs text-slate-300">
+          <p class="font-semibold text-white mb-0.5">Kecamatan Mekar Baru</p>
+          <p class="text-slate-400">Kabupaten Tangerang, Banten</p>
+        </div>
+        <button onclick="resetDemoData()" class="w-full py-2 px-3 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate-left"></i> Reset Data Demo
+        </button>
+      </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+      <!-- Topbar Judul & Aksi Cepat -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+          <h2 id="page-title" class="text-2xl font-bold text-slate-900">Dashboard</h2>
+          <p id="page-subtitle" class="text-sm text-slate-500 mt-0.5">Ringkasan operasional kurir lokal Gawain di Kecamatan Mekar Baru.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openModal('modal-driver')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+            <i class="fa-solid fa-plus"></i> Driver Baru
+          </button>
+          <button onclick="openModal('modal-mitra')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition">
+            <i class="fa-solid fa-plus"></i> Mitra Baru
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-section space-y-6">
+        <!-- Kartu Statistik -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total Pesanan</p>
+              <p id="stat-pesanan" class="text-3xl font-extrabold text-slate-900 mt-2">0</p>
+              <p id="stat-pesanan-aktif" class="text-xs text-amber-600 font-medium mt-1">0 menunggu diproses</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-box"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Driver Terdaftar</p>
+              <p id="stat-driver" class="text-3xl font-extrabold text-slate-900 mt-2">0</p>
+              <p id="stat-driver-siap" class="text-xs text-emerald-600 font-medium mt-1">0 tersedia sekarang</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-motorcycle"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Mitra & UMKM</p>
+              <p id="stat-mitra" class="text-3xl font-extrabold text-slate-900 mt-2">0</p>
+              <p id="stat-mitra-aktif" class="text-xs text-blue-600 font-medium mt-1">0 toko aktif</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-store"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Antrean Iklan</p>
+              <p id="stat-iklan" class="text-3xl font-extrabold text-slate-900 mt-2">0</p>
+              <p class="text-xs text-rose-600 font-medium mt-1">Menunggu ACC admin</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-bullhorn"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Dua Kolom -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div class="xl:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">Pesanan Terbaru</h3>
+              <button onclick="switchTab('pesanan')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Lihat Semua &rarr;</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                  <tr>
+                    <th class="px-5 py-3">Kode & Pembeli</th>
+                    <th class="px-5 py-3">Desa</th>
+                    <th class="px-5 py-3">Total</th>
+                    <th class="px-5 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-pesanan-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">Pengajuan Iklan Mitra</h3>
+              <button onclick="switchTab('iklan')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Kelola &rarr;</button>
+            </div>
+            <div id="dash-iklan-list" class="p-4 space-y-3 flex-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PESANAN -->
+      <section id="tab-pesanan" class="tab-section hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3 justify-between">
+          <div class="relative flex-1 max-w-md">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="search-pesanan" type="text" placeholder="Cari kode, nama pembeli, atau desa..." oninput="renderPesanan()" class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <select id="filter-pesanan-status" onchange="renderPesanan()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">Semua Status</option>
+            <option value="Menunggu">Menunggu Konfirmasi</option>
+            <option value="Pickup">Menunggu Pickup</option>
+            <option value="Diantar">Sedang Diantar</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                <tr>
+                  <th class="px-5 py-3.5">Kode & Produk</th>
+                  <th class="px-5 py-3.5">Pembeli & Alamat</th>
+                  <th class="px-5 py-3.5">Mitra</th>
+                  <th class="px-5 py-3.5">Total + Ongkir</th>
+                  <th class="px-5 py-3.5">Tugaskan Driver</th>
+                  <th class="px-5 py-3.5">Status</th>
+                </tr>
+              </thead>
+              <tbody id="table-pesanan-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DRIVER -->
+      <section id="tab-driver" class="tab-section hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
+          <div class="relative flex-1 max-w-md">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="search-driver" type="text" placeholder="Cari nama driver atau plat nomor..." oninput="renderDriver()" class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <button onclick="openModal('modal-driver')" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+            <i class="fa-solid fa-user-plus"></i> Tambah Driver Baru
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                <tr>
+                  <th class="px-5 py-3.5">Nama Driver</th>
+                  <th class="px-5 py-3.5">No. WhatsApp</th>
+                  <th class="px-5 py-3.5">Kendaraan & Plat</th>
+                  <th class="px-5 py-3.5">Area Standby</th>
+                  <th class="px-5 py-3.5">Status Kerja</th>
+                  <th class="px-5 py-3.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-driver-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MITRA & UMKM -->
+      <section id="tab-mitra" class="tab-section hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
+          <div class="relative flex-1 max-w-md">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="search-mitra" type="text" placeholder="Cari nama usaha, kategori, atau desa..." oninput="renderMitra()" class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <button onclick="openModal('modal-mitra')" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+            <i class="fa-solid fa-store"></i> Tambah Mitra Baru
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                <tr>
+                  <th class="px-5 py-3.5">Nama Usaha / UMKM</th>
+                  <th class="px-5 py-3.5">Kategori</th>
+                  <th class="px-5 py-3.5">Desa</th>
+                  <th class="px-5 py-3.5">WhatsApp</th>
+                  <th class="px-5 py-3.5">Status</th>
+                  <th class="px-5 py-3.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-mitra-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: IKLAN PRODUK -->
+      <section id="tab-iklan" class="tab-section hidden space-y-4">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3 text-sm text-emerald-900">
+          <i class="fa-solid fa-circle-info text-emerald-600 mt-0.5 text-base"></i>
+          <div>
+            <p class="font-semibold">Sinkronisasi ke UMKM Gawain</p>
+            <p class="text-emerald-800 text-xs mt-0.5">Produk yang iklannya Anda <strong>ACC</strong> akan otomatis mendapat prioritas tampil paling atas di halaman marketplace <strong>UMKM Gawain</strong>.</p>
+          </div>
+        </div>
+
+        <div id="grid-iklan" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: TAMBAH DRIVER BARU -->
+  <div id="modal-driver" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-900">Tambah Driver Baru</h3>
+        <button onclick="closeModal('modal-driver')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="form-driver" onsubmit="handleTambahDriver(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Driver</label>
+          <input required name="nama" type="text" placeholder="Contoh: Hendra Wijaya" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor WhatsApp</label>
+          <input required name="wa" type="tel" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Motor</label>
+            <input required name="motor" type="text" placeholder="Honda Beat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Plat Nomor</label>
+            <input required name="plat" type="text" placeholder="B 6123 GWN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Area Standby (Desa)</label>
+          <select name="area" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option>Mekar Baru</option>
+            <option>Waliwis</option>
+            <option>Klutuk</option>
+            <option>Jenggot</option>
+            <option>Kosambi Dalam</option>
+            <option>Cijeruk</option>
+            <option>Gandaria</option>
+            <option>Kedaung</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-driver')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm">Simpan Driver</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH MITRA BARU -->
+  <div id="modal-mitra" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-900">Tambah Mitra / UMKM Baru</h3>
+        <button onclick="closeModal('modal-mitra')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="form-mitra" onsubmit="handleTambahMitra(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Usaha / Toko</label>
+          <input required name="nama" type="text" placeholder="Contoh: Warung Nasi Ibu Yati" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+            <select name="kategori" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option>Kuliner</option>
+              <option>Minuman & Kopi</option>
+              <option>Sembako</option>
+              <option>Jajanan Pasar</option>
+              <option>Fashion / Konter</option>
+              <option>Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Desa</label>
+            <select name="desa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option>Mekar Baru</option>
+              <option>Waliwis</option>
+              <option>Klutuk</option>
+              <option>Jenggot</option>
+              <option>Kosambi Dalam</option>
+              <option>Cijeruk</option>
+              <option>Gandaria</option>
+              <option>Kedaung</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor WhatsApp Pemilik</label>
+          <input required name="wa" type="tel" placeholder="Contoh: 085712345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-mitra')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm">Simpan Mitra</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript Logika Panel Gawain -->
+  <script>
+    const STORAGE_KEY = 'gawain_panel_data_v1';
+
+    // Data awal demo untuk Kecamatan Mekar Baru
+    const defaultData = {
+      drivers: [
+        { id: 'DRV-01', nama: 'Rizky Pratama', wa: '081288990011', motor: 'Honda Beat', plat: 'B 6412 GWN', area: 'Mekar Baru', status: 'Tersedia' },
+        { id: 'DRV-02', nama: 'Dedi Supriyadi', wa: '085711223344', motor: 'Yamaha Mio M3', plat: 'A 3920 KB', area: 'Waliwis', status: 'Bertugas' },
+        { id: 'DRV-03', nama: 'Fajar Hidayat', wa: '089655443322', motor: 'Honda Vario 125', plat: 'B 4418 TGR', area: 'Klutuk', status: 'Tersedia' }
+      ],
+      mitras: [
+        { id: 'MTR-01', nama: 'Warung Seblak Teh Rina', kategori: 'Kuliner', desa: 'Mekar Baru', wa: '081344556677', status: 'Aktif' },
+        { id: 'MTR-02', nama: 'Es Kopi Susu Pesisir', kategori: 'Minuman & Kopi', desa: 'Waliwis', wa: '085299887766', status: 'Aktif' },
+        { id: 'MTR-03', nama: 'Toko Sembako Berkah', kategori: 'Sembako', desa: 'Jenggot', wa: '081277665544', status: 'Aktif' },
+        { id: 'MTR-04', nama: 'Dapur Kue Ibu Ani', kategori: 'Jajanan Pasar', desa: 'Gandaria', wa: '087833221100', status: 'Nonaktif' }
+      ],
+      pesanan: [
+        { id: 'ORD-101', pembeli: 'Siti Aminah', produk: '2x Seblak Spesial Level 3', mitra: 'Warung Seblak Teh Rina', desa: 'Klutuk', total: 36000, ongkir: 5000, driverId: 'DRV-02', status: 'Diantar' },
+        { id: 'ORD-102', pembeli: 'Budi Santoso', produk: '3x Es Kopi Gula Aren', mitra: 'Es Kopi Susu Pesisir', desa: 'Mekar Baru', total: 45000, ongkir: 5000, driverId: '', status: 'Menunggu' },
+        { id: 'ORD-103', pembeli: 'Ustadz Ahmad', produk: 'Beras 5kg + Minyak 1L', mitra: 'Toko Sembako Berkah', desa: 'Kosambi Dalam', total: 88000, ongkir: 8000, driverId: 'DRV-01', status: 'Pickup' },
+        { id: 'ORD-104', pembeli: 'Neng Lilis', produk: '1x Seblak Ceker Komplit', mitra: 'Warung Seblak Teh Rina', desa: 'Cijeruk', total: 22000, ongkir: 7000, driverId: 'DRV-03', status: 'Selesai' }
+      ],
+      iklan: [
+        { id: 'IKL-01', produk: 'Seblak Spesial Komplit', mitra: 'Warung Seblak Teh Rina', durasi: '7 Hari', biaya: 25000, status: 'Pending' },
+        { id: 'IKL-02', produk: 'Paket Hemat 3 Es Kopi', mitra: 'Es Kopi Susu Pesisir', durasi: '3 Hari', biaya: 15000, status: 'Pending' },
+        { id: 'IKL-03', produk: 'Promo Beras Pulen 5kg', mitra: 'Toko Sembako Berkah', durasi: '14 Hari', biaya: 45000, status: 'ACC' }
+      ]
+    };
+
+    let state = loadState();
+    let currentTab = 'dashboard';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(defaultData);
+      } catch (e) {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    // Toast Notification (tanpa alert)
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : type === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-900 text-white';
+
+      const el = document.createElement('div');
+      el.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i><span>${message}</span>`;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-x-4');
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // Toggle Sidebar Mobile
+    function toggleSidebar(force) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const isOpen = !sidebar.classList.contains('-translate-x-full');
+      const next = typeof force === 'boolean' ? force : !isOpen;
+      sidebar.classList.toggle('-translate-x-full', !next);
+      backdrop.classList.toggle('hidden', !next);
+    }
+
+    document.getElementById('btn-mobile-menu').addEventListener('click', () => toggleSidebar());
+
+    // Navigasi Tab
+    const tabMeta = {
+      dashboard: { title: 'Dashboard', subtitle: 'Ringkasan operasional kurir lokal Gawain di Kecamatan Mekar Baru.' },
+      pesanan: { title: 'Database Pesanan', subtitle: 'Pantau order dari UMKM Gawain dan tugaskan driver pickup.' },
+      driver: { title: 'Daftar Driver Gawain', subtitle: 'Kelola anggota driver lokal dan status ketersediaan kerja.' },
+      mitra: { title: 'Daftar Mitra & UMKM', subtitle: 'Kelola toko resmi yang produknya tampil di UMKM Gawain.' },
+      iklan: { title: 'Persetujuan Iklan Produk', subtitle: 'ACC iklan dari Mitra Gawain agar tampil paling atas di marketplace.' }
+    };
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 text-slate-950 shadow-sm transition'
+          : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition';
+      });
+
+      document.getElementById('page-title').textContent = tabMeta[tabId].title;
+      document.getElementById('page-subtitle').textContent = tabMeta[tabId].subtitle;
+      toggleSidebar(false);
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Modal Helpers
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // Status Badge Helper
+    function statusBadge(status) {
+      const map = {
+        'Menunggu': 'bg-amber-100 text-amber-700',
+        'Pickup': 'bg-blue-100 text-blue-700',
+        'Diantar': 'bg-indigo-100 text-indigo-700',
+        'Selesai': 'bg-emerald-100 text-emerald-700',
+        'Tersedia': 'bg-emerald-100 text-emerald-700',
+        'Bertugas': 'bg-amber-100 text-amber-700',
+        'Off': 'bg-slate-200 text-slate-600',
+        'Aktif': 'bg-emerald-100 text-emerald-700',
+        'Nonaktif': 'bg-slate-200 text-slate-600',
+        'Pending': 'bg-amber-100 text-amber-700',
+        'ACC': 'bg-emerald-100 text-emerald-700',
+        'Ditolak': 'bg-rose-100 text-rose-700'
+      };
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${map[status] || 'bg-slate-100 text-slate-700'}">${status}</span>`;
+    }
+
+    // Render Semua
+    function renderAll() {
+      const pendingOrders = state.pesanan.filter(p => p.status === 'Menunggu').length;
+      const readyDrivers = state.drivers.filter(d => d.status === 'Tersedia').length;
+      const activeMitras = state.mitras.filter(m => m.status === 'Aktif').length;
+      const pendingAds = state.iklan.filter(i => i.status === 'Pending').length;
+
+      document.getElementById('badge-pesanan').textContent = pendingOrders;
+      document.getElementById('badge-iklan').textContent = pendingAds;
+
+      document.getElementById('stat-pesanan').textContent = state.pesanan.length;
+      document.getElementById('stat-pesanan-aktif').textContent = `${pendingOrders} menunggu diproses`;
+      document.getElementById('stat-driver').textContent = state.drivers.length;
+      document.getElementById('stat-driver-siap').textContent = `${readyDrivers} tersedia sekarang`;
+      document.getElementById('stat-mitra').textContent = state.mitras.length;
+      document.getElementById('stat-mitra-aktif').textContent = `${activeMitras} toko aktif`;
+      document.getElementById('stat-iklan').textContent = pendingAds;
+
+      renderDashboard();
+      renderPesanan();
+      renderDriver();
+      renderMitra();
+      renderIklan();
+    }
+
+    function renderDashboard() {
+      const tbody = document.getElementById('dash-pesanan-body');
+      tbody.innerHTML = state.pesanan.slice(0, 4).map(p => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="px-5 py-3.5">
+            <p class="font-semibold text-slate-900">${p.id}</p>
+            <p class="text-xs text-slate-500">${p.pembeli}</p>
+          </td>
+          <td class="px-5 py-3.5 text-slate-600">${p.desa}</td>
+          <td class="px-5 py-3.5 font-medium text-slate-900">${formatRupiah(p.total + p.ongkir)}</td>
+          <td class="px-5 py-3.5">${statusBadge(p.status)}</td>
+        </tr>
+      `).join('');
+
+      const iklanList = document.getElementById('dash-iklan-list');
+      const pendings = state.iklan.filter(i => i.status === 'Pending');
+      if (pendings.length === 0) {
+        iklanList.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">Tidak ada antrean iklan pending.</div>`;
+        return;
+      }
+      iklanList.innerHTML = pendings.map(i => `
+        <div class="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/60 space-y-2.5">
+          <div>
+            <p class="font-semibold text-slate-900 text-sm">${i.produk}</p>
+            <p class="text-xs text-slate-500">${i.mitra} • ${i.durasi} (${formatRupiah(i.biaya)})</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="updateStatusIklan('${i.id}', 'ACC')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">ACC</button>
+            <button onclick="updateStatusIklan('${i.id}', 'Ditolak')" class="flex-1 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">Tolak</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPesanan() {
+      const q = document.getElementById('search-pesanan').value.toLowerCase();
+      const filterStatus = document.getElementById('filter-pesanan-status').value;
+
+      const filtered = state.pesanan.filter(p => {
+        const matchQ = p.id.toLowerCase().includes(q) || p.pembeli.toLowerCase().includes(q) || p.desa.toLowerCase().includes(q) || p.produk.toLowerCase().includes(q);
+        const matchS = filterStatus === 'all' || p.status === filterStatus;
+        return matchQ && matchS;
+      });
+
+      const tbody = document.getElementById('table-pesanan-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400">Tidak ada pesanan yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="px-5 py-3.5">
+            <p class="font-bold text-slate-900">${p.id}</p>
+            <p class="text-xs text-slate-500">${p.produk}</p>
+          </td>
+          <td class="px-5 py-3.5">
+            <p class="font-medium text-slate-800">${p.pembeli}</p>
+            <p class="text-xs text-slate-500">Desa ${p.desa}</p>
+          </td>
+          <td class="px-5 py-3.5 text-slate-600">${p.mitra}</td>
+          <td class="px-5 py-3.5">
+            <p class="font-semibold text-slate-900">${formatRupiah(p.total + p.ongkir)}</p>
+            <p class="text-[11px] text-slate-400">Ongkir ${formatRupiah(p.ongkir)}</p>
+          </td>
+          <td class="px-5 py-3.5">
+            <select onchange="assignDriver('${p.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="">-- Pilih Driver --</option>
+              ${state.drivers.map(d => `<option value="${d.id}" ${p.driverId === d.id ? 'selected' : ''}>${d.nama} (${d.status})</option>`).join('')}
+            </select>
+          </td>
+          <td class="px-5 py-3.5">
+            <select onchange="updateStatusPesanan('${p.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              ${['Menunggu', 'Pickup', 'Diantar', 'Selesai'].map(s => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderDriver() {
+      const q = document.getElementById('search-driver').value.toLowerCase();
+      const filtered = state.drivers.filter(d => d.nama.toLowerCase().includes(q) || d.plat.toLowerCase().includes(q) || d.area.toLowerCase().includes(q));
+      const tbody = document.getElementById('table-driver-body');
+
+      tbody.innerHTML = filtered.map(d => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="px-5 py-3.5">
+            <p class="font-semibold text-slate-900">${d.nama}</p>
+            <p class="text-xs text-slate-400">${d.id}</p>
+          </td>
+          <td class="px-5 py-3.5 text-slate-600">${d.wa}</td>
+          <td class="px-5 py-3.5">
+            <p class="text-slate-800 font-medium">${d.motor}</p>
+            <p class="text-xs text-slate-500 uppercase">${d.plat}</p>
+          </td>
+          <td class="px-5 py-3.5 text-slate-600">Desa ${d.area}</td>
+          <td class="px-5 py-3.5">
+            <select onchange="updateStatusDriver('${d.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              ${['Tersedia', 'Bertugas', 'Off'].map(s => `<option value="${s}" ${d.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>
+          <td class="px-5 py-3.5 text-right">
+            <button onclick="hapusDriver('${d.id}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus Driver">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderMitra() {
+      const q = document.getElementById('search-mitra').value.toLowerCase();
+      const filtered = state.mitras.filter(m => m.nama.toLowerCase().includes(q) || m.kategori.toLowerCase().includes(q) || m.desa.toLowerCase().includes(q));
+      const tbody = document.getElementById('table-mitra-body');
+
+      tbody.innerHTML = filtered.map(m => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="px-5 py-3.5">
+            <p class="font-semibold text-slate-900">${m.nama}</p>
+            <p class="text-xs text-slate-400">${m.id}</p>
+          </td>
+          <td class="px-5 py-3.5 text-slate-600">${m.kategori}</td>
+          <td class="px-5 py-3.5 text-slate-600">Desa ${m.desa}</td>
+          <td class="px-5 py-3.5 text-slate-600">${m.wa}</td>
+          <td class="px-5 py-3.5">${statusBadge(m.status)}</td>
+          <td class="px-5 py-3.5 text-right space-x-1">
+            <button onclick="toggleStatusMitra('${m.id}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
+              ${m.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}
+            </button>
+            <button onclick="hapusMitra('${m.id}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus Mitra">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderIklan() {
+      const grid = document.getElementById('grid-iklan');
+      grid.innerHTML = state.iklan.map(i => `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-400">${i.id}</span>
+              ${statusBadge(i.status)}
+            </div>
+            <h4 class="font-bold text-slate-900 text-base mt-2">${i.produk}</h4>
+            <p class="text-sm text-slate-500 mt-0.5"><i class="fa-solid fa-store text-xs mr-1"></i> ${i.mitra}</p>
+            <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+              <span>Durasi: <strong>${i.durasi}</strong></span>
+              <span>Biaya: <strong class="text-slate-900">${formatRupiah(i.biaya)}</strong></span>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="updateStatusIklan('${i.id}', 'ACC')" class="flex-1 py-2 rounded-xl text-xs font-semibold transition ${i.status === 'ACC' ? 'bg-emerald-100 text-emerald-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
+              <i class="fa-solid fa-check mr-1"></i> ${i.status === 'ACC' ? 'Sudah ACC' : 'ACC Iklan'}
+            </button>
+            <button onclick="updateStatusIklan('${i.id}', 'Ditolak')" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+              Tolak
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Aksi CRUD & Update
+    function handleTambahDriver(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const id = 'DRV-' + String(state.drivers.length + 1).padStart(2, '0');
+      state.drivers.unshift({
+        id,
+        nama: f.get('nama').trim(),
+        wa: f.get('wa').trim(),
+        motor: f.get('motor').trim(),
+        plat: f.get('plat').trim().toUpperCase(),
+        area: f.get('area'),
+        status: 'Tersedia'
+      });
+      saveState();
+      renderAll();
+      e.target.reset();
+      closeModal('modal-driver');
+      showToast('Driver baru berhasil ditambahkan!');
+    }
+
+    function handleTambahMitra(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const id = 'MTR-' + String(state.mitras.length + 1).padStart(2, '0');
+      state.mitras.unshift({
+        id,
+        nama: f.get('nama').trim(),
+        kategori: f.get('kategori'),
+        desa: f.get('desa'),
+        wa: f.get('wa').trim(),
+        status: 'Aktif'
+      });
+      saveState();
+      renderAll();
+      e.target.reset();
+      closeModal('modal-mitra');
+      showToast('Mitra UMKM baru berhasil ditambahkan!');
+    }
+
+    function assignDriver(orderId, driverId) {
+      const p = state.pesanan.find(x => x.id === orderId);
+      if (p) {
+        p.driverId = driverId;
+        if (driverId && p.status === 'Menunggu') p.status = 'Pickup';
+        saveState();
+        renderAll();
+        showToast(`Driver ditugaskan ke ${orderId}.`);
+      }
+    }
+
+    function updateStatusPesanan(orderId, status) {
+      const p = state.pesanan.find(x => x.id === orderId);
+      if (p) {
+        p.status = status;
+        saveState();
+        renderAll();
+        showToast(`Status ${orderId} diubah ke ${status}.`);
+      }
+    }
+
+    function updateStatusDriver(driverId, status) {
+      const d = state.drivers.find(x => x.id === driverId);
+      if (d) {
+        d.status = status;
+        saveState();
+        renderAll();
+        showToast(`Status ${d.nama} diperbarui.`);
+      }
+    }
+
+    function hapusDriver(driverId) {
+      state.drivers = state.drivers.filter(d => d.id !== driverId);
+      saveState();
+      renderAll();
+      showToast('Driver berhasil dihapus.', 'info');
+    }
+
+    function toggleStatusMitra(mitraId) {
+      const m = state.mitras.find(x => x.id === mitraId);
+      if (m) {
+        m.status = m.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
+        saveState();
+        renderAll();
+        showToast(`Status ${m.nama} kini ${m.status}.`);
+      }
+    }
+
+    function hapusMitra(mitraId) {
+      state.mitras = state.mitras.filter(m => m.id !== mitraId);
+      saveState();
+      renderAll();
+      showToast('Mitra berhasil dihapus.', 'info');
+    }
+
+    function updateStatusIklan(iklanId, status) {
+      const i = state.iklan.find(x => x.id === iklanId);
+      if (i) {
+        i.status = status;
+        saveState();
+        renderAll();
+        showToast(`Iklan ${i.produk} status: ${status}.`, status === 'ACC' ? 'success' : 'error');
+      }
+    }
+
+    function resetDemoData() {
+      state = structuredClone(defaultData);
+      saveState();
+      renderAll();
+      showToast('Data demo berhasil direset.', 'info');
+    }
+
+    // Inisialisasi
+    switchTab('dashboard');
+    renderAll();
+  </script>
+</body>
+</html>
