@@ -24,75 +24,8 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-  <!-- ================= HALAMAN LOGIN MITRA ================= -->
-  <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10">
-      <!-- Header Brand -->
-      <div class="bg-slate-900 px-6 py-7 text-center text-white relative overflow-hidden">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center text-2xl font-extrabold shadow-lg shadow-emerald-500/30 mb-3">
-          G
-        </div>
-        <h1 class="text-2xl font-extrabold tracking-tight">Mitra Gawain</h1>
-        <p class="text-xs text-emerald-400 font-medium mt-1">#GawainBeh • Portal UMKM Mekar Baru</p>
-      </div>
-
-      <!-- Form Login -->
-      <div class="p-6 sm:p-8 space-y-5">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Masuk ke Toko Anda</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Gunakan ID Mitra (dari Panel Gawain / Sheet) dan PIN Anda.</p>
-        </div>
-
-        <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
-          <div>
-            <label for="login-id" class="block text-xs font-semibold text-slate-700 mb-1.5">ID Mitra Gawain</label>
-            <div class="relative">
-              <i class="fa-solid fa-id-card absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-              <input id="login-id" type="text" required placeholder="Contoh: MG001" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            </div>
-          </div>
-
-          <div>
-            <label for="login-pin" class="block text-xs font-semibold text-slate-700 mb-1.5">PIN</label>
-            <div class="relative">
-              <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-              <input id="login-pin" type="password" inputmode="numeric" required placeholder="Default PIN: 1234" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            </div>
-          </div>
-
-          <button id="btn-login" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-right-to-bracket"></i> Masuk Mitra Gawain
-          </button>
-        </form>
-
-        <!-- Divider -->
-        <div class="relative flex items-center py-1">
-          <div class="flex-grow border-t border-slate-200"></div>
-          <span class="flex-shrink mx-3 text-[11px] font-medium text-slate-400 uppercase">Belum jadi mitra?</span>
-          <div class="flex-grow border-t border-slate-200"></div>
-        </div>
-
-        <!-- Tombol Daftar Mitra -> WhatsApp Admin -->
-        <a
-          href="https://wa.me/6285111311421?text=Halo%20Admin%20Gawain%20(%23GawainBeh)%2C%20saya%20ingin%20Daftar%20Mitra%20UMKM%20di%20Kecamatan%20Mekar%20Baru."
-          target="_blank"
-          rel="noopener noreferrer"
-          class="w-full py-3 rounded-xl bg-green-500 hover:bg-green-600 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2"
-        >
-          <i class="fa-brands fa-whatsapp text-lg"></i> Daftar Mitra via WhatsApp
-        </a>
-
-        <!-- Info Sinkronisasi Sheet -->
-        <div class="rounded-xl bg-emerald-50 border border-emerald-200/80 p-3 text-[11px] text-emerald-900">
-          <p class="font-semibold mb-0.5"><i class="fa-solid fa-cloud-arrow-down text-emerald-600 mr-1"></i> Terhubung ke Database Sheet</p>
-          <p class="text-emerald-800">Akun mitra yang didaftarkan Admin di <strong>Panel Gawain</strong> otomatis bisa login di sini (PIN default: <strong>1234</strong>).</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ================= HALAMAN DASHBOARD MITRA ================= -->
-  <div id="app-screen" class="hidden min-h-screen flex flex-col lg:flex-row bg-slate-100">
+  <div id="app-screen" class="min-h-screen flex flex-col lg:flex-row bg-slate-100">
     <!-- Sidebar Hijau Tua Gawain -->
     <aside class="w-full lg:w-64 bg-emerald-950 text-emerald-100 flex flex-col flex-shrink-0 lg:min-h-screen shadow-xl">
       <!-- Brand / Toko -->
@@ -634,59 +567,34 @@
       }, 2800);
     }
 
-    // Login langsung memeriksa Google Sheets
-    async function handleLogin(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btn-login');
-      const originalText = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memeriksa Sheet...';
-
-      await syncFromSheet(false);
-
-      const inputId = document.getElementById('login-id').value.trim().toUpperCase();
-      const inputPin = document.getElementById('login-pin').value.trim();
-
-      const candidate = sheetMitras.find(m => m.id.toUpperCase() === inputId);
-      const validPin = candidate ? String(candidate.pin || '1234') : '';
-
-      btn.disabled = false;
-      btn.innerHTML = originalText;
-
-      if (!candidate || inputPin !== validPin) {
-        showToast('ID Mitra tidak ditemukan di Sheet atau PIN salah.', 'error');
-        return;
-      }
-
-      activeMitra = candidate;
-      localStorage.setItem(SESSION_KEY, JSON.stringify(activeMitra));
-      showAppScreen();
-      showToast(`Selamat datang, ${activeMitra.nama}!`);
-    }
-
     function handleLogout() {
       activeMitra = null;
       localStorage.removeItem(SESSION_KEY);
-      document.getElementById('app-screen').classList.add('hidden');
-      document.getElementById('login-screen').classList.remove('hidden');
-      document.getElementById('form-login').reset();
-      showToast('Anda telah keluar dari Mitra Gawain.', 'info');
+      redirectToLogin();
     }
 
-    function showAppScreen() {
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-screen').classList.remove('hidden');
-      applyProfilToHeader();
-      renderDashboard();
-      switchTab('dashboard');
-    }
-
-    function getSavedProfil(mitraId) {
+    function redirectToLogin() {
       try {
-        const all = JSON.parse(localStorage.getItem(PROFIL_STORAGE_KEY) || '{}');
-        return all[mitraId] || {};
-      } catch (e) {
-        return {};
+        window.location.href = 'login.html';
+      } catch (err) {
+        // Fallback jika berjalan di dalam iframe/preview yang membatasi redirect
+        const app = document.getElementById('app-screen');
+        if (app) {
+          app.innerHTML = `
+            <div class="min-h-screen w-full flex items-center justify-center p-6 bg-slate-100">
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-lg p-8 max-w-sm w-full text-center space-y-4">
+                <div class="w-12 h-12 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-lock"></i>
+                </div>
+                <h2 class="font-bold text-slate-900 text-lg">Akses Dibatasi</h2>
+                <p class="text-xs text-slate-500">Silakan login terlebih dahulu melalui halaman <strong>login.html</strong>.</p>
+                <a href="login.html" class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+                  <i class="fa-solid fa-right-to-bracket"></i> Buka Halaman Login
+                </a>
+              </div>
+            </div>
+          `;
+        }
       }
     }
 
@@ -1160,16 +1068,25 @@
       });
     }
 
-    // Cek sesi login tersimpan
+    // Wajib login dari login.html
     window.onload = function () {
       try {
         const saved = localStorage.getItem(SESSION_KEY);
-        if (saved) {
-          activeMitra = JSON.parse(saved);
-          showAppScreen();
-          syncFromSheet(false);
+        if (!saved) {
+          redirectToLogin();
+          return;
         }
-      } catch (e) {}
+        activeMitra = JSON.parse(saved);
+        if (!activeMitra || !activeMitra.id) {
+          localStorage.removeItem(SESSION_KEY);
+          redirectToLogin();
+          return;
+        }
+        showAppScreen();
+        syncFromSheet(false);
+      } catch (e) {
+        redirectToLogin();
+      }
     };
   </script>
 </body>
